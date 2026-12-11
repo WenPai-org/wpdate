@@ -1,68 +1,134 @@
 <?php
 /**
  * Plugin Name: WPDate
- * Plugin URI: https://wpdate.com/lunar-calendar
- * Description: 让 WordPress 显示中国农历日期，精准展示万年历、节气及传统节日，支持高度自定义，为您的网站增添东方文化韵味。
- * Version: 1.0.0
- * Author: WPDate.com
- * Author URI: https://wpdate.com
+ * Plugin URI: https://wpcy.com/date
+ * Description: 文派日历（WPDate）为 WordPress 提供精准中国农历、二十四节气、相对时间美化与国务院法定节假日及调休补班计算服务。
+ * Version: 2.0.0
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ * Author: WPCY.COM
+ * Author URI: https://wpcy.com
+ * Update URI: https://updates.wenpai.net
  * License: GPL v2 or later
  * Text Domain: wpdate-calendar
  * Domain Path: /languages
+ *
+ * @package WPDate
  */
 
-
-if (!defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
     exit;
 }
 
-// 定义插件常量
-define('WPLC_VERSION', '1.0.0');
-define('WPLC_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('WPLC_PLUGIN_URL', plugin_dir_url(__FILE__));
+define( 'WPDATE_VERSION', '2.0.0' );
+define( 'WPLC_VERSION', '2.0.0' );
 
-// 加载主类
-require_once WPLC_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
+if ( ! defined( 'WPDATE_PLUGIN_DIR' ) ) {
+    define(
+        'WPDATE_PLUGIN_DIR',
+        function_exists( 'plugin_dir_path' ) ? plugin_dir_path( __FILE__ ) : rtrim( __DIR__, '/\\' ) . '/'
+    );
+}
+if ( ! defined( 'WPLC_PLUGIN_DIR' ) ) {
+    define( 'WPLC_PLUGIN_DIR', WPDATE_PLUGIN_DIR );
+}
+if ( ! defined( 'WPDATE_PLUGIN_URL' ) ) {
+    define(
+        'WPDATE_PLUGIN_URL',
+        function_exists( 'plugin_dir_url' ) ? plugin_dir_url( __FILE__ ) : ''
+    );
+}
+if ( ! defined( 'WPLC_PLUGIN_URL' ) ) {
+    define( 'WPLC_PLUGIN_URL', WPDATE_PLUGIN_URL );
+}
 
-// 初始化插件
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-lunar.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-holiday-store.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-sync.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-calculator.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/functions-wpdate.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-rest.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-frontend.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
+
+/**
+ * Boot WPDate v2.0 services and WordPress hooks.
+ */
 function wpdate_lunar_calendar_init() {
     return WPDate_Lunar_Calendar::get_instance();
 }
 
-// 激活插件时的处理
-function wpdate_lunar_calendar_activate() {
-    // 添加默认选项
-    add_option('wplc_enable_lunar', true);
-    add_option('wplc_display_format', '【%lunar%】');
-    add_option('wplc_show_festivals', true);
-    add_option('wplc_show_solar_terms', true);
-    
-    // 刷新重写规则
-    flush_rewrite_rules();
+/**
+ * Plugin activation: initialize default options & daily calendar sync cron.
+ */
+function wpdate_lunar_calendar_activate(): void {
+    if ( function_exists( 'add_option' ) ) {
+        add_option( 'wplc_enable_lunar', true );
+        add_option( 'wplc_display_format', '%date% (%lunar%)' );
+        add_option( 'wplc_show_lunar_in_admin', true );
+        add_option( 'wpdate_enable_relative_time', false );
+        add_option( 'wpdate_gateway_mode', 'auto' );
+        add_option( 'wpdate_work_start', '09:30' );
+        add_option( 'wpdate_work_end', '17:30' );
+    }
+
+    if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) ) {
+        if ( ! wp_next_scheduled( WPDate_Sync::CRON_HOOK ) ) {
+            wp_schedule_event( time() + 300, 'daily', WPDate_Sync::CRON_HOOK );
+        }
+    }
+
+    if ( function_exists( 'flush_rewrite_rules' ) ) {
+        flush_rewrite_rules();
+    }
 }
 
-// 停用插件时的处理
-function wpdate_lunar_calendar_deactivate() {
-    // 清理缓存
-    global $wpdb;
-    $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_wplc_%'");
-    
-    // 刷新重写规则
-    flush_rewrite_rules();
+/**
+ * Plugin deactivation: clear transients via standard WP API (object-cache safe) & unschedule cron.
+ */
+function wpdate_lunar_calendar_deactivate(): void {
+    if ( function_exists( 'delete_transient' ) ) {
+        delete_transient( WPDate_Sync::META_TRANSIENT );
+        foreach ( range( 2024, 2032 ) as $yr ) {
+            delete_transient( WPDate_Holiday_Store::TRANSIENT_PREFIX . $yr );
+        }
+    }
+
+    if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+        wp_clear_scheduled_hook( WPDate_Sync::CRON_HOOK );
+    }
+
+    if ( function_exists( 'flush_rewrite_rules' ) ) {
+        flush_rewrite_rules();
+    }
 }
 
-// 注册激活和停用钩子
-register_activation_hook(__FILE__, 'wpdate_lunar_calendar_activate');
-register_deactivation_hook(__FILE__, 'wpdate_lunar_calendar_deactivate');
+if ( function_exists( 'register_activation_hook' ) ) {
+    register_activation_hook( __FILE__, 'wpdate_lunar_calendar_activate' );
+    register_deactivation_hook( __FILE__, 'wpdate_lunar_calendar_deactivate' );
+}
 
-// 加载语言文件
-add_action('plugins_loaded', function() {
-    load_plugin_textdomain(
-        'wpdate-calendar',
-        false,
-        dirname(plugin_basename(__FILE__)) . '/languages/'
+if ( function_exists( 'add_action' ) ) {
+    add_action(
+        'plugins_loaded',
+        static function (): void {
+            if ( function_exists( 'load_plugin_textdomain' ) ) {
+                load_plugin_textdomain(
+                    'wpdate-calendar',
+                    false,
+                    dirname( plugin_basename( __FILE__ ) ) . '/languages/'
+                );
+            }
+        }
     );
-});
 
-// 启动插件
-add_action('plugins_loaded', 'wpdate_lunar_calendar_init');
+    add_action( 'plugins_loaded', 'wpdate_lunar_calendar_init' );
+    add_action(
+        WPDate_Sync::CRON_HOOK,
+        static function (): void {
+            wpdate_sync_holidays( null, true );
+        }
+    );
+}
