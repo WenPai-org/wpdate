@@ -1,0 +1,12 @@
+{
+  "name": "@wenpai/wpdate-public-api-builder",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline static JSON/ICS/OpenAPI compiler for api.wpcy.com/date/v1 and api.wpcy.net/date/v1",
+  "license": "MIT",
+  "dependencies": {
+    "lunar-javascript": "^1.7.9",
+    "tyme4ts": "^1.5.6"
+  }
+}

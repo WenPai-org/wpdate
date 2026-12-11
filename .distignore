@@ -1,0 +1,11 @@
+.git
+.github
+.forgejo
+.gitignore
+.distignore
+tests
+scripts
+tools
+prototypes
+README.md
+blueprint.json

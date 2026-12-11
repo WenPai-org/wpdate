@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+tools/public-api-builder/node_modules/
+dist/
+build/
+.phpunit.result.cache
+prototypes/.artifacts/
+prototypes/portal-data-2026.js

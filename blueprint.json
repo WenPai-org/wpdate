@@ -4,8 +4,8 @@
   "tag": "日历",
   "tagClass": "",
   "icon": "calendar-days",
-  "desc": "让 WordPress 显示中国农历日期，精准展示万年历、节气及传统节日，为网站增添东方文化韵味。",
-  "landingPage": "/wp-admin/admin.php?page=wpdate-calendar",
+  "desc": "为 WordPress 提供精准中国农历、二十四节气、相对时间美化与国务院法定节假日及调休补班计算服务。",
+  "landingPage": "/wp-admin/options-general.php?page=wpdate-calendar",
   "pluginPath": "wpdate/wpdate.php",
   "blogname": "文派日历体验站"
 }

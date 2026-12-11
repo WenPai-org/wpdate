@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文派日历（wpcy.com/date）· 中国农历节气、法定调休万年历与公共静态 API</title>
+    <link rel="stylesheet" href="./prototype-ui.css">
+</head>
+<body>
+    <header class="proto-topbar">
+        <div class="proto-topbar-inner">
+            <a href="./wpcy-date-portal.html" class="proto-brand">
+                <svg class="proto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <div>
+                    <div class="proto-brand-title">文派日历 · wpcy.com/date</div>
+                    <div class="proto-brand-sub">1901–2100 中国农历节气、国务院法定调休万年历与免密钥公共静态服务</div>
+                </div>
+            </a>
+            <nav class="proto-nav-links" aria-label="站点导航">
+                <a href="./wpcy-date-portal.html" class="is-current">在线万年历</a>
+                <a href="#workday-calc">工作日与工时计算</a>
+                <a href="#public-api">日历订阅与公共接口</a>
+                <a href="./widgets-and-admin.html">WordPress 插件</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="proto-shell">
+        <section class="proto-section">
+            <div class="proto-grid-portal">
+                <div class="proto-card">
+                    <div class="cal-toolbar">
+                        <div class="cal-controls">
+                            <button type="button" class="cal-btn" id="portal-prev-month" aria-label="上个月">&lsaquo; 上月</button>
+                            <span class="cal-title" id="portal-ym-label">2026 年 02 月</span>
+                            <button type="button" class="cal-btn" id="portal-next-month" aria-label="下个月">下月 &rsaquo;</button>
+                            <button type="button" class="cal-btn" id="portal-go-spring">春节月</button>
+                        </div>
+                        <div class="proto-segmented" role="group" aria-label="日历休班角标模式">
+                            <button type="button" class="proto-seg-btn is-active" data-portal-region="cn">大陆法定休班</button>
+                            <button type="button" class="proto-seg-btn" data-portal-region="lunar">纯农历节气</button>
+                        </div>
+                    </div>
+
+                    <table class="cal-table" role="grid" aria-label="文派在线万年历月视图">
+                        <thead>
+                            <tr>
+                                <th scope="col">一</th>
+                                <th scope="col">二</th>
+                                <th scope="col">三</th>
+                                <th scope="col">四</th>
+                                <th scope="col">五</th>
+                                <th scope="col">六</th>
+                                <th scope="col">日</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portal-cal-body"></tbody>
+                    </table>
+                </div>
+
+                <aside class="proto-card" aria-label="单日历法与现代黄历详情">
+                    <div class="detail-hero">
+                        <div>
+                            <div class="proto-note" id="detail-ymd-wk">2026-02-17 · 星期二</div>
+                            <div class="detail-big-num" id="detail-day-num">17</div>
+                        </div>
+                        <span class="detail-pill is-off" id="detail-holiday-pill">春节 · 法定休假</span>
+                    </div>
+
+                    <div class="detail-kv-list">
+                        <div class="detail-k">农历日期</div>
+                        <div class="detail-v" id="detail-lunar-cn">正月 初一（丙午马年）</div>
+                        <div class="detail-k">干支纪日</div>
+                        <div class="detail-v" id="detail-ganzhi">丙午年 · 庚寅月 · 壬戌日</div>
+                        <div class="detail-k">节气物候</div>
+                        <div class="detail-v" id="detail-term">当前立春 · 鱼陟负冰（下个节气：雨水 02-18 23:51:56）</div>
+                        <div class="detail-k">月相数九</div>
+                        <div class="detail-v" id="detail-astro">朔 · 七九第5天 · 水瓶座</div>
+                        <div class="detail-k">冲煞值神</div>
+                        <div class="detail-v" id="detail-chong">冲(丙辰)龙 · 煞北 · 十二建除：成 · 值神：司命</div>
+                    </div>
+
+                    <div class="almanac-box">
+                        <div class="alm-line">
+                            <span class="alm-chip is-yi">宜</span>
+                            <span id="detail-yi">祭祀 · 塞穴 · 结网 · 谢土 · 安葬</span>
+                        </div>
+                        <div class="alm-line">
+                            <span class="alm-chip">忌</span>
+                            <span id="detail-ji">嫁娶 · 入宅</span>
+                        </div>
+                        <div>
+                            <div class="proto-note">十二时辰干支与参考吉凶</div>
+                            <div class="hours-strip" id="detail-hours"></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="proto-section" id="workday-calc">
+            <div class="proto-section-head">
+                <div>
+                    <h2 class="proto-h1">跨节假日工作日与工作时长推算器</h2>
+                    <p class="proto-note">自动计入国务院周末调休补班并跳过法定连休，与文派 WordPress 插件及企业客服 SLA 时钟同源。</p>
+                </div>
+            </div>
+
+            <div class="calc-grid">
+                <div class="proto-card">
+                    <h3 class="proto-h2">区间有效工作日统计</h3>
+                    <div class="field-row">
+                        <label for="calc-start-date">起始日期</label>
+                        <input type="date" id="calc-start-date" class="field-input" value="2026-02-14">
+                    </div>
+                    <div class="field-row">
+                        <label for="calc-end-date">截止日期</label>
+                        <input type="date" id="calc-end-date" class="field-input" value="2026-02-28">
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-calc-range">计算区间工作日</button>
+                    <div class="calc-result" id="res-calc-range">2026-02-14 至 2026-02-28 共 15 天：有效工作日 6 天（含 02-14、02-28 周六调休补班），法定放假与休息 9 天。</div>
+                </div>
+
+                <div class="proto-card">
+                    <h3 class="proto-h2">跨假期工作小时截止时间推算（默认 09:30–17:30）</h3>
+                    <div class="field-row">
+                        <label for="calc-start-dt">受理起始时间（北京时间）</label>
+                        <input type="text" id="calc-start-dt" class="field-input" value="2026-02-14 16:30:00">
+                    </div>
+                    <div class="field-row">
+                        <label for="calc-add-hours">增加有效工作小时数</label>
+                        <input type="number" id="calc-add-hours" class="field-input" value="2" min="0.5" step="0.5">
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-calc-hours">推算目标工作时刻</button>
+                    <div class="calc-result" id="res-calc-hours">目标截止时间：2026-02-24 10:30:00（消耗 02-14 补班日剩余 1 小时，自动跳过春节 9 天假期至节后首个工作日 10:30）。</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="proto-section" id="public-api">
+            <div class="proto-section-head">
+                <div>
+                    <h2 class="proto-h1">日历订阅（.ics）与免密钥公共静态接口</h2>
+                    <p class="proto-note">全静态边缘分发，带 SHA-256 校验清单与跨域头，供 Apple / Google / 飞书 / 企微日历及开发者免费接入。</p>
+                </div>
+            </div>
+
+            <div class="calc-grid">
+                <div class="proto-card">
+                    <h3 class="proto-h2">系统日历一键订阅（RFC 5545 标准）</h3>
+                    <div class="field-row">
+                        <label>完整版（含法定放假「休」与周末调休补班「班」提醒）</label>
+                        <div class="code-bar">
+                            <code>https://api.wpcy.com/date/v1/cn/holidays.ics</code>
+                            <button type="button" class="cal-btn" data-copy="https://api.wpcy.com/date/v1/cn/holidays.ics">复制</button>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <label>纯放假精简版（仅标记法定放假日）</label>
+                        <div class="code-bar">
+                            <code>https://api.wpcy.com/date/v1/cn/holidays-off-only.ics</code>
+                            <button type="button" class="cal-btn" data-copy="https://api.wpcy.com/date/v1/cn/holidays-off-only.ics">复制</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="proto-card">
+                    <h3 class="proto-h2">开发者与智能体静态 JSON 接口（海外同源 api.wpcy.net）</h3>
+                    <div class="field-row">
+                        <label>滚动三年国务院法定节假日与调休覆写表</label>
+                        <div class="code-bar">
+                            <code>https://api.wpcy.com/date/v1/cn/latest.json</code>
+                            <button type="button" class="cal-btn" data-copy="https://api.wpcy.com/date/v1/cn/latest.json">复制</button>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <label>月度全量公农历、精确节气时刻与现代黄历分片（1901–2100）</label>
+                        <div class="code-bar">
+                            <code>https://api.wpcy.com/date/v1/almanac/2026/02.json</code>
+                            <button type="button" class="cal-btn" data-copy="https://api.wpcy.com/date/v1/almanac/2026/02.json">复制</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="./portal-data-2026.js"></script>
+    <script src="./wpcy-date-portal.js"></script>
+</body>
+</html>
