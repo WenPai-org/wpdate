@@ -284,56 +284,13 @@ class WPDate_Frontend {
     }
 
     /**
-     * `[wpdate_calendar year="" month=""]` lightweight monthly calendar table shortcode.
+     * `[wpdate_calendar year="" month="" theme="light"]` delegates to unified `WPDate_Widgets`.
      */
     public function shortcode_calendar( $atts = array() ): string {
-        $tz     = new DateTimeZone( 'Asia/Shanghai' );
-        $now    = new DateTimeImmutable( 'now', $tz );
-        $parsed = $this->parse_atts(
-            array(
-                'year'  => (int) $now->format( 'Y' ),
-                'month' => (int) $now->format( 'n' ),
-            ),
-            is_array( $atts ) ? $atts : array()
-        );
-        $grid   = $this->calculator->get_month_grid( (int) $parsed['year'], (int) $parsed['month'] );
-        if ( null === $grid ) {
-            return '';
+        if ( class_exists( 'WPDate_Lunar_Calendar' ) ) {
+            return WPDate_Lunar_Calendar::get_instance()->get_widgets()->render_mini_calendar( is_array( $atts ) ? $atts : array() );
         }
-        $this->enqueue_front_style();
-
-        $headers = array( '一', '二', '三', '四', '五', '六', '日' );
-        $html    = '<div class="wpdate-month-card"><div class="wpdate-month-head">'
-            . $this->esc_html( sprintf( '%04d 年 %02d 月', $grid['year'], $grid['month'] ) )
-            . '</div><table class="wpdate-month-table"><thead><tr>';
-        foreach ( $headers as $h ) {
-            $html .= '<th>' . $h . '</th>';
-        }
-        $html .= '</tr></thead><tbody><tr>';
-
-        $col = 1;
-        for ( $pad = 1; $pad < $grid['first_weekday']; $pad++ ) {
-            $html .= '<td class="wpdate-cell-empty"></td>';
-            $col++;
-        }
-        foreach ( $grid['days'] as $d ) {
-            if ( $col > 7 ) {
-                $html .= '</tr><tr>';
-                $col   = 1;
-            }
-            $lunar   = $d['lunar'];
-            $sub     = $d['holiday_name'] ?: ( is_array( $lunar ) ? ( $lunar['solar_term'] ?: ( $lunar['festival'] ?: ( 1 === $lunar['day'] ? $lunar['month_cn'] : $lunar['day_cn'] ) ) ) : '' );
-            $cls     = 'wpdate-cell' . ( $d['is_holiday'] ? ' is-off' : ( $d['is_workday_override'] ? ' is-work' : '' ) );
-            $badge   = '' !== $d['badge'] ? '<em class="wpdate-mini-tag">' . $this->esc_html( $d['badge'] ) . '</em>' : '';
-            $html   .= '<td class="' . $cls . '"><span class="wpdate-solar-num">' . (int) $d['day'] . $badge . '</span><span class="wpdate-lunar-sub">' . $this->esc_html( $sub ) . '</span></td>';
-            $col++;
-        }
-        while ( $col <= 7 ) {
-            $html .= '<td class="wpdate-cell-empty"></td>';
-            $col++;
-        }
-        $html .= '</tr></tbody></table></div>';
-        return $html;
+        return '';
     }
 
     private function decorate_wp_date( string $the_date, string $format, $post, bool $modified ): string {

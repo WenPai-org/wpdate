@@ -97,6 +97,7 @@ class WPDate_Admin {
         register_setting( self::OPTION_GROUP, 'wplc_enable_lunar', array_merge( $bool_args, array( 'default' => true ) ) );
         register_setting( self::OPTION_GROUP, 'wpdate_enable_relative_time', array_merge( $bool_args, array( 'default' => false ) ) );
         register_setting( self::OPTION_GROUP, 'wplc_show_lunar_in_admin', array_merge( $bool_args, array( 'default' => true ) ) );
+        register_setting( self::OPTION_GROUP, 'wpdate_woo_shipping_notice', array_merge( $bool_args, array( 'default' => false ) ) );
 
         register_setting(
             self::OPTION_GROUP,
@@ -122,6 +123,33 @@ class WPDate_Admin {
                 'type'              => 'string',
                 'sanitize_callback' => array( $this, 'sanitize_gateway_mode' ),
                 'default'           => 'auto',
+            )
+        );
+        register_setting(
+            self::OPTION_GROUP,
+            'wpdate_region_mode',
+            array(
+                'type'              => 'string',
+                'sanitize_callback' => array( $this, 'sanitize_region_mode' ),
+                'default'           => 'cn_statutory',
+            )
+        );
+        register_setting(
+            self::OPTION_GROUP,
+            'wpdate_script_variant',
+            array(
+                'type'              => 'string',
+                'sanitize_callback' => array( $this, 'sanitize_script_variant' ),
+                'default'           => 'auto',
+            )
+        );
+        register_setting(
+            self::OPTION_GROUP,
+            'wpdate_custom_overrides',
+            array(
+                'type'              => 'string',
+                'sanitize_callback' => array( 'WPDate_Overrides', 'sanitize_rules_text' ),
+                'default'           => '',
             )
         );
         register_setting(
@@ -164,6 +192,16 @@ class WPDate_Admin {
 
     public function sanitize_gateway_mode( $raw ): string {
         $allowed = array( 'auto', 'primary', 'mirror', 'mirror_only' );
+        $val     = is_string( $raw ) ? trim( $raw ) : 'auto';
+        return in_array( $val, $allowed, true ) ? $val : 'auto';
+    }
+
+    public function sanitize_region_mode( $raw ): string {
+        return ( is_string( $raw ) && 'lunar_only' === trim( $raw ) ) ? 'lunar_only' : 'cn_statutory';
+    }
+
+    public function sanitize_script_variant( $raw ): string {
+        $allowed = array( 'auto', 'hans', 'hant' );
         $val     = is_string( $raw ) ? trim( $raw ) : 'auto';
         return in_array( $val, $allowed, true ) ? $val : 'auto';
     }
@@ -260,15 +298,21 @@ class WPDate_Admin {
             $active_tab = 'display';
         }
 
-        $enable_lunar = (bool) get_option( 'wplc_enable_lunar', true );
-        $enable_rel   = (bool) get_option( 'wpdate_enable_relative_time', false );
-        $admin_greet  = (bool) get_option( 'wplc_show_lunar_in_admin', true );
-        $format       = (string) get_option( 'wplc_display_format', '%date% (%lunar%)' );
-        $raw_items    = get_option( 'wplc_display_items', array() );
+        $enable_lunar     = (bool) get_option( 'wplc_enable_lunar', true );
+        $enable_rel       = (bool) get_option( 'wpdate_enable_relative_time', false );
+        $admin_greet      = (bool) get_option( 'wplc_show_lunar_in_admin', true );
+        $format           = (string) get_option( 'wplc_display_format', '%date% (%lunar%)' );
+        $region_mode      = (string) get_option( 'wpdate_region_mode', 'cn_statutory' );
+        $script_variant   = (string) get_option( 'wpdate_script_variant', 'auto' );
+        $custom_overrides = (string) get_option( 'wpdate_custom_overrides', '' );
+        $woo_notice       = (bool) get_option( 'wpdate_woo_shipping_notice', false );
+        $has_woo          = class_exists( 'WooCommerce' );
+
+        $raw_items = get_option( 'wplc_display_items', array() );
         if ( is_string( $raw_items ) ) {
             $raw_items = maybe_unserialize( $raw_items );
         }
-        $items        = array_merge(
+        $items = array_merge(
             array(
                 'year'           => true,
                 'month'          => true,

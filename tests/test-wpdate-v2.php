@@ -339,6 +339,104 @@ $front = new WPDate_Frontend( $services['calculator'] );
 $today_html = $front->shortcode_today( array( 'date' => '2026-02-14' ) );
 assert_true( false !== strpos( $today_html, '调休补班' ), '[wpdate_today date="2026-02-14"] renders 调休补班 badge' );
 
+// ---------------------------------------------------------------------------
+// 6. WPDate v2.1: Custom Store Overrides, Regional Lunar-Only & zh-Hant Mode,
+//    On-Demand Monthly Cloud Almanac & Three Dual-Mode Widgets
+// ---------------------------------------------------------------------------
+
+// 6a. Custom store shipping cutoff override (2026-02-12..2026-02-13 | 春节物流提前停发 | 休).
+update_option( 'wpdate_custom_overrides', "2026-02-12..2026-02-13 | 春节物流提前停发 | 休\n2026-02-08 | 节前仓库加急发货 | 班" );
+WPDate_Overrides::flush_cache();
+
+$ov_feb12 = wpdate_get_day_info( '2026-02-12' );
+$ov_feb08 = wpdate_get_day_info( '2026-02-08' );
+assert_eq( false, $ov_feb12['is_workday'], 'Custom override marks Thursday 2026-02-12 as store holiday' );
+assert_eq( 'custom_holiday', $ov_feb12['day_type'], '2026-02-12 day_type is custom_holiday' );
+assert_eq( '春节物流提前停发', $ov_feb12['holiday_name'], '2026-02-12 preserves custom holiday name' );
+assert_eq( true, $ov_feb08['is_workday'], 'Custom override marks Sunday 2026-02-08 as custom workday' );
+assert_eq(
+    '2026-02-14 10:30:00',
+    wpdate_add_work_hours( '2026-02-11 16:30:00', 2.0 ),
+    'Work hours skip custom 02-12..02-13 cutoff and land on Saturday makeup workday 2026-02-14 10:30:00'
+);
+
+// Reset custom overrides.
+update_option( 'wpdate_custom_overrides', '' );
+WPDate_Overrides::flush_cache();
+
+// 6b. Regional LUNAR_ONLY mode & Traditional Chinese (`hant`) conversion (HK/TW/Overseas).
+update_option( 'wpdate_region_mode', 'lunar_only' );
+update_option( 'wpdate_script_variant', 'hant' );
+
+$hk_feb14 = wpdate_get_day_info( '2026-02-14' );
+$hk_mar05 = wpdate_get_day_info( '2026-03-05' );
+assert_eq( 'lunar_only', $hk_feb14['holiday_schedule_status'], 'LUNAR_ONLY mode sets holiday_schedule_status=lunar_only' );
+assert_eq( false, $hk_feb14['is_workday_override'], 'LUNAR_ONLY mode hides mainland Saturday makeup workday on 2026-02-14' );
+assert_eq( '驚蟄', $hk_mar05['lunar']['solar_term'], 'Traditional Chinese mode converts 惊蛰 -> 驚蟄' );
+assert_eq( '農曆', WPDate_I18n::text( '农历' ), 'Traditional Chinese mode converts 农历 -> 農曆' );
+
+update_option( 'wpdate_region_mode', 'cn_statutory' );
+update_option( 'wpdate_script_variant', 'hans' );
+
+// 6c. Future unannounced year honest `pending_announcement` status.
+$y2035_info = wpdate_get_day_info( '2035-05-07' );
+assert_eq( 'pending_announcement', $y2035_info['holiday_schedule_status'], 'Unannounced year 2035 reports pending_announcement' );
+
+// 6d. On-demand monthly almanac pull & Three Dual-Mode Widgets (`WPDate_Widgets`).
+$sample_almanac_month = json_encode(
+    array(
+        'schema_version' => '1.0',
+        'year'           => 2026,
+        'month'          => 2,
+        'days'           => array(
+            array(
+                'date'    => '2026-02-17',
+                'almanac' => array(
+                    'yi' => array( '祭祀', '祈福', '出行' ),
+                    'ji' => array( '动土', '破土' ),
+                ),
+            ),
+        ),
+    ),
+    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+);
+
+$sync->set_http_fetcher(
+    static function ( string $url ) use ( $sample_almanac_month ): array {
+        if ( 'https://api.wpcy.com/date/v1/almanac/2026/02.json' === $url ) {
+            return array( 'ok' => true, 'status' => 200, 'body' => (string) $sample_almanac_month, 'error' => '' );
+        }
+        return array( 'ok' => false, 'status' => 404, 'body' => '', 'error' => 'http_404' );
+    }
+);
+
+$widgets = new WPDate_Widgets( $services['calculator'], $sync );
+
+// Today card default (almanac hidden by default per D1).
+$card_clean = $widgets->render_today_card( array( 'date' => '2026-02-17', 'show_almanac' => false ) );
+assert_true( false !== strpos( $card_clean, '法定休假' ), 'Today card renders 法定休假 on 2026-02-17' );
+assert_eq( false, strpos( $card_clean, 'wpdate-almanac-rows' ), 'Today card hides Yi/Ji almanac by default' );
+
+// Today card with show_almanac=true consumes api.wpcy.com monthly shard.
+$card_alm = $widgets->render_today_card( array( 'date' => '2026-02-17', 'show_almanac' => true ) );
+assert_true( false !== strpos( $card_alm, '祈福' ), 'Today card with show_almanac=true renders cloud Yi/Ji tags' );
+
+// Live today card includes static-cache hydration marker `data-wpdate-live="today"`.
+$card_live = $widgets->render_today_card( array() );
+assert_true( false !== strpos( $card_live, 'data-wpdate-live="today"' ), 'Default today card embeds client midnight-hydration attribute' );
+
+// Mini month calendar uses button navigation (zero ?month= crawler trap) & role="grid".
+$mini_cal = $widgets->render_mini_calendar( array( 'year' => 2026, 'month' => 2 ) );
+assert_true( false !== strpos( $mini_cal, 'role="grid"' ), 'Mini calendar renders accessible role="grid"' );
+assert_true( false !== strpos( $mini_cal, 'data-wpdate-nav="next"' ), 'Mini calendar uses client button navigation' );
+assert_eq( false, strpos( $mini_cal, '?month=' ), 'Mini calendar contains zero SEO crawler query links' );
+
+// Holiday countdown & store business banner (pre-holiday countdown vs during-holiday notice).
+$banner_pre = $widgets->render_holiday_banner( array( 'date' => '2026-02-10', 'lead_days' => 7 ) );
+$banner_on  = $widgets->render_holiday_banner( array( 'date' => '2026-02-17' ) );
+assert_true( false !== strpos( $banner_pre, '2026-02-15' ), 'Pre-holiday banner previews 2026-02-15 Spring Festival start' );
+assert_true( false !== strpos( $banner_on, '2026-02-24' ), 'Active holiday banner displays 2026-02-24 resume workday' );
+
 echo sprintf( "Assertions: %d | Failures: %d\n", $assertions, $failures );
 if ( $failures > 0 ) {
     exit( 1 );

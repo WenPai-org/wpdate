@@ -77,9 +77,10 @@ class WPDate_Calculator {
         $day     = (int) $dt->format( 'j' );
         $weekday = (int) $dt->format( 'N' );
 
-        $lookup      = $this->store->get_date_override( $ymd );
-        $override    = $lookup['override'];
-        $data_source = $lookup['data_source'];
+        $lookup          = $this->store->get_date_override( $ymd );
+        $override        = $lookup['override'];
+        $data_source     = $lookup['data_source'];
+        $schedule_status = isset( $lookup['schedule_status'] ) ? (string) $lookup['schedule_status'] : 'published';
 
         $is_weekend          = $weekday >= 6;
         $is_holiday          = false;
@@ -87,16 +88,16 @@ class WPDate_Calculator {
         $holiday_name        = '';
 
         if ( is_array( $override ) ) {
-            $holiday_name = (string) $override['name'];
+            $holiday_name = class_exists( 'WPDate_I18n' ) ? WPDate_I18n::text( (string) $override['name'] ) : (string) $override['name'];
             if ( true === $override['is_off_day'] ) {
                 $is_workday = false;
                 $is_holiday = true;
-                $day_type   = 'statutory_holiday';
+                $day_type   = ! empty( $override['is_custom'] ) ? 'custom_holiday' : 'statutory_holiday';
                 $badge      = '休';
             } else {
                 $is_workday          = true;
                 $is_workday_override = true;
-                $day_type            = 'workday_override';
+                $day_type            = ! empty( $override['is_custom'] ) ? 'custom_workday' : 'workday_override';
                 $badge               = '班';
             }
         } else {
@@ -106,24 +107,28 @@ class WPDate_Calculator {
         }
 
         $lunar = WPDate_Lunar::solar_to_lunar( $year, $month, $day );
+        if ( is_array( $lunar ) && class_exists( 'WPDate_I18n' ) ) {
+            $lunar = WPDate_I18n::localize_lunar_array( $lunar );
+        }
 
         return array(
-            'date'                => $ymd,
-            'year'                => $year,
-            'month'               => $month,
-            'day'                 => $day,
-            'weekday'             => $weekday,
-            'weekday_cn'          => self::$weekday_labels[ $weekday ],
-            'is_weekend'          => $is_weekend,
-            'is_workday'          => $is_workday,
-            'is_off_day'          => ! $is_workday,
-            'is_holiday'          => $is_holiday,
-            'is_workday_override' => $is_workday_override,
-            'day_type'            => $day_type,
-            'badge'               => $badge,
-            'holiday_name'        => $holiday_name,
-            'data_source'         => $data_source,
-            'lunar'               => $lunar,
+            'date'                    => $ymd,
+            'year'                    => $year,
+            'month'                   => $month,
+            'day'                     => $day,
+            'weekday'                 => $weekday,
+            'weekday_cn'              => self::$weekday_labels[ $weekday ],
+            'is_weekend'              => $is_weekend,
+            'is_workday'              => $is_workday,
+            'is_off_day'              => ! $is_workday,
+            'is_holiday'              => $is_holiday,
+            'is_workday_override'     => $is_workday_override,
+            'day_type'                => $day_type,
+            'badge'                   => $badge,
+            'holiday_name'            => $holiday_name,
+            'holiday_schedule_status' => $schedule_status,
+            'data_source'             => $data_source,
+            'lunar'                   => $lunar,
         );
     }
 

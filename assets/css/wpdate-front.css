@@ -1,8 +1,42 @@
-/* WPDate Frontend Stylesheet (Loaded On-Demand Only, font-weight: 400) */
+/* WPDate Frontend & Widgets Stylesheet (Scoped Tokens, font-weight: 400) */
+.wpdate-widget-root,
 .wpdate-inline,
-.wpdate-today-bar,
-.wpdate-month-card {
+.wpdate-today-bar {
+    --wpdate-bg: #ffffff;
+    --wpdate-surface: #f6f6f8;
+    --wpdate-border: #e5e5ea;
+    --wpdate-fg: #111827;
+    --wpdate-muted: #6b7280;
+    --wpdate-accent: #3858e9;
+    --wpdate-accent-soft: #eff3ff;
     font-weight: 400;
+    box-sizing: border-box;
+}
+
+.wpdate-widget-root.wpdate-theme-dark {
+    --wpdate-bg: #16181d;
+    --wpdate-surface: #20232a;
+    --wpdate-border: #2e323c;
+    --wpdate-fg: #f3f4f6;
+    --wpdate-muted: #9ca3af;
+    --wpdate-accent: #6884ff;
+    --wpdate-accent-soft: rgba(56, 88, 233, 0.22);
+}
+
+.wpdate-widget-root.wpdate-theme-auto {
+    --wpdate-bg: transparent;
+    --wpdate-surface: rgba(127, 127, 127, 0.07);
+    --wpdate-border: rgba(127, 127, 127, 0.2);
+    --wpdate-fg: currentColor;
+    --wpdate-muted: currentColor;
+}
+
+.wpdate-widget-root *,
+.wpdate-widget-root th,
+.wpdate-widget-root td,
+.wpdate-widget-root button {
+    font-weight: 400;
+    box-sizing: border-box;
 }
 
 .wpdate-today-bar {
@@ -11,16 +45,11 @@
     flex-wrap: wrap;
     gap: 8px;
     padding: 6px 12px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
+    background: var(--wpdate-surface);
+    border: 1px solid var(--wpdate-border);
     border-radius: 6px;
     font-size: 13px;
-    color: #1f2937;
-}
-
-.wpdate-today-lunar,
-.wpdate-today-festival {
-    color: #4b5563;
+    color: var(--wpdate-fg);
 }
 
 .wpdate-badge {
@@ -29,69 +58,183 @@
     font-size: 12px;
     line-height: 1.5;
     border-radius: 999px;
-    font-weight: 400;
-    border: 1px solid #e5e5ea;
+    border: 1px solid var(--wpdate-border);
 }
 
 .wpdate-badge-work {
-    background: #ffffff;
-    color: #374151;
+    background: var(--wpdate-bg);
+    color: var(--wpdate-fg);
 }
 
 .wpdate-badge-off {
-    background: #eff3ff;
-    color: #3858e9;
-    border-color: #dbe3ff;
+    background: var(--wpdate-accent-soft);
+    color: var(--wpdate-accent);
+    border-color: transparent;
 }
 
+/* Widget 1: Today Calendar Card */
+.wpdate-today-card {
+    max-width: 360px;
+    padding: 16px 18px;
+    background: var(--wpdate-bg);
+    border: 1px solid var(--wpdate-border);
+    border-radius: 8px;
+    color: var(--wpdate-fg);
+}
+
+.wpdate-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.wpdate-card-ym {
+    font-size: 12px;
+    color: var(--wpdate-muted);
+}
+
+.wpdate-card-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.wpdate-big-day {
+    font-size: 38px;
+    line-height: 1;
+    color: var(--wpdate-fg);
+    letter-spacing: -0.02em;
+}
+
+.wpdate-lunar-primary {
+    font-size: 14px;
+    color: var(--wpdate-fg);
+    line-height: 1.4;
+}
+
+.wpdate-lunar-tags {
+    font-size: 12px;
+    color: var(--wpdate-accent);
+    margin-top: 2px;
+}
+
+.wpdate-almanac-rows {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--wpdate-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--wpdate-muted);
+}
+
+.wpdate-alm-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.wpdate-alm-tag {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.6;
+    background: var(--wpdate-surface);
+    color: var(--wpdate-fg);
+    flex-shrink: 0;
+}
+
+.wpdate-alm-tag.is-yi {
+    background: var(--wpdate-accent-soft);
+    color: var(--wpdate-accent);
+}
+
+/* Widget 2: Mini Month Calendar */
 .wpdate-month-card {
-    max-width: 560px;
-    background: #ffffff;
-    border: 1px solid #e5e5ea;
+    max-width: 380px;
+    background: var(--wpdate-bg);
+    border: 1px solid var(--wpdate-border);
     border-radius: 8px;
     padding: 14px 16px;
-    margin: 12px 0;
+    color: var(--wpdate-fg);
+}
+
+.wpdate-month-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
 }
 
 .wpdate-month-head {
-    font-size: 15px;
-    color: #111827;
-    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--wpdate-fg);
+}
+
+.wpdate-month-nav {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.wpdate-nav-btn {
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    background: var(--wpdate-surface);
+    color: var(--wpdate-fg);
+    border: 1px solid var(--wpdate-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.wpdate-nav-btn:hover {
+    border-color: var(--wpdate-accent);
+    color: var(--wpdate-accent);
 }
 
 .wpdate-month-table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
+    margin: 0;
+    border: none;
+}
+
+.wpdate-month-table th,
+.wpdate-month-table td {
+    border: none;
+    background: transparent;
+    padding: 5px 2px;
+    text-align: center;
+    vertical-align: top;
 }
 
 .wpdate-month-table th {
     font-size: 12px;
-    font-weight: 400;
-    color: #6b7280;
-    padding: 6px 2px;
-    text-align: center;
-    border-bottom: 1px solid #f0f0f3;
+    color: var(--wpdate-muted);
+    border-bottom: 1px solid var(--wpdate-border);
 }
 
-.wpdate-month-table td {
-    padding: 6px 2px;
-    text-align: center;
-    vertical-align: top;
-    border-bottom: 1px solid #f6f6f8;
+.wpdate-cell.is-today {
+    background: var(--wpdate-accent-soft);
+    border-radius: 6px;
 }
 
 .wpdate-solar-num {
     display: block;
-    font-size: 14px;
-    color: #111827;
+    font-size: 13px;
+    color: var(--wpdate-fg);
     line-height: 1.3;
 }
 
 .wpdate-lunar-sub {
     display: block;
-    font-size: 11px;
-    color: #6b7280;
+    font-size: 10px;
+    color: var(--wpdate-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -103,11 +246,32 @@
     margin-left: 2px;
     padding: 0 3px;
     border-radius: 3px;
-    background: #f6f6f8;
-    color: #4b5563;
+    background: var(--wpdate-surface);
+    color: var(--wpdate-muted);
 }
 
 .wpdate-cell.is-off .wpdate-mini-tag {
-    background: #eff3ff;
-    color: #3858e9;
+    background: var(--wpdate-accent-soft);
+    color: var(--wpdate-accent);
+}
+
+/* Widget 3: Holiday Countdown & Store Business Banner */
+.wpdate-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--wpdate-surface);
+    border: 1px solid var(--wpdate-border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--wpdate-fg);
+}
+
+.wpdate-banner-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--wpdate-accent);
+    flex-shrink: 0;
 }

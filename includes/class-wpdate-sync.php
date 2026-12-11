@@ -265,6 +265,48 @@ class WPDate_Sync {
     }
 
     /**
+     * Fetch on-demand monthly full almanac shard (`/almanac/{year}/{mm}.json`)
+     * with 30-day WP Transient caching and automatic mirror failover.
+     *
+     * @return array<string, mixed>
+     */
+    public function fetch_month_almanac( int $year, int $month, bool $force = false, ?string $mode = null ): array {
+        if ( $year < 1901 || $year > 2100 || $month < 1 || $month > 12 ) {
+            return array( 'ok' => false, 'error' => 'invalid_year_or_month' );
+        }
+        $tkey = sprintf( 'wpdate_almanac_%04d_%02d', $year, $month );
+        if ( ! $force && function_exists( 'get_transient' ) ) {
+            $cached = get_transient( $tkey );
+            if ( is_array( $cached ) && ! empty( $cached['days'] ) ) {
+                return array( 'ok' => true, 'source' => 'transient_cache', 'data' => $cached );
+            }
+        }
+
+        foreach ( $this->get_gateway_endpoints( $mode ) as $base_url ) {
+            $url = sprintf( '%s/almanac/%04d/%02d.json', rtrim( $base_url, '/' ), $year, $month );
+            $res = $this->http_get( $url );
+            if ( ! $res['ok'] ) {
+                continue;
+            }
+            $decoded = json_decode( $res['body'], true );
+            if ( ! is_array( $decoded ) || empty( $decoded['days'] ) || ! is_array( $decoded['days'] ) ) {
+                continue;
+            }
+            if ( function_exists( 'set_transient' ) ) {
+                set_transient( $tkey, $decoded, 30 * 86400 );
+            }
+            return array(
+                'ok'      => true,
+                'source'  => 'remote_synced',
+                'gateway' => $base_url,
+                'data'    => $decoded,
+            );
+        }
+
+        return array( 'ok' => false, 'error' => 'remote_almanac_unavailable' );
+    }
+
+    /**
      * Return human-readable local & remote version status summary for settings UI.
      *
      * @return array<string, mixed>

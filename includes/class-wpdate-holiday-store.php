@@ -131,13 +131,34 @@ class WPDate_Holiday_Store {
      * @return array{override: ?array<string, mixed>, data_source: string}
      */
     public function get_date_override( string $ymd ): array {
+        if ( class_exists( 'WPDate_Overrides' ) ) {
+            $custom_map = WPDate_Overrides::get_active_map();
+            if ( isset( $custom_map[ $ymd ] ) ) {
+                return array(
+                    'override'        => $custom_map[ $ymd ],
+                    'data_source'     => 'custom_override',
+                    'schedule_status' => 'custom',
+                );
+            }
+        }
+
+        if ( class_exists( 'WPDate_I18n' ) && ! WPDate_I18n::use_cn_statutory() ) {
+            return array(
+                'override'        => null,
+                'data_source'     => 'lunar_only',
+                'schedule_status' => 'lunar_only',
+            );
+        }
+
         $year      = (int) substr( $ymd, 0, 4 );
         $year_data = $this->get_year_data( $year );
         $override  = isset( $year_data['overrides'][ $ymd ] ) ? $year_data['overrides'][ $ymd ] : null;
+        $status    = ! empty( $year_data['published'] ) ? 'published' : 'pending_announcement';
 
         return array(
-            'override'    => $override,
-            'data_source' => $year_data['data_source'],
+            'override'        => $override,
+            'data_source'     => $year_data['data_source'],
+            'schedule_status' => $status,
         );
     }
 

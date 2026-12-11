@@ -2,9 +2,8 @@
 /**
  * WPDate Main Orchestrator & v1.x Backward-Compatible Facade (`WPDate_Lunar_Calendar`).
  *
- * Wires `WPDate_Frontend`, `WPDate_REST_Controller`, and `WPDate_Admin`, while
- * preserving `WPDate_Lunar_Calendar::get_instance()` and `get_lunar_date($date)`
- * for themes or plugins written against WPDate v1.0.
+ * Wires `WPDate_Frontend`, `WPDate_Widgets`, `WPDate_REST_Controller`, and `WPDate_Admin`,
+ * while preserving `WPDate_Lunar_Calendar::get_instance()` and `get_lunar_date($date)`.
  *
  * @package WPDate
  */
@@ -20,6 +19,9 @@ class WPDate_Lunar_Calendar {
 
     /** @var WPDate_Frontend */
     private $frontend;
+
+    /** @var WPDate_Widgets */
+    private $widgets;
 
     /** @var WPDate_REST_Controller */
     private $rest;
@@ -37,16 +39,22 @@ class WPDate_Lunar_Calendar {
     private function __construct() {
         $services       = wpdate_services();
         $this->frontend = new WPDate_Frontend( $services['calculator'] );
+        $this->widgets  = new WPDate_Widgets( $services['calculator'], $services['sync'] );
         $this->rest     = new WPDate_REST_Controller( $services['calculator'] );
         $this->admin    = new WPDate_Admin( $services['sync'], $this->frontend );
 
         $this->frontend->register_hooks();
+        $this->widgets->register_hooks();
         $this->rest->register_hooks();
         $this->admin->register_hooks();
     }
 
     public function get_frontend(): WPDate_Frontend {
         return $this->frontend;
+    }
+
+    public function get_widgets(): WPDate_Widgets {
+        return $this->widgets;
     }
 
     public function get_rest(): WPDate_REST_Controller {

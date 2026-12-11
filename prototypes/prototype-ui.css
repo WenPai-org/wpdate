@@ -1,0 +1,528 @@
+/* WenPai WPDate Prototypes Shared Design Tokens & Layout (font-weight: 400, <5% #3858e9) */
+[hidden] {
+    display: none !important;
+}
+
+:root {
+    --wp-bg: #f6f6f8;
+    --wp-card: #ffffff;
+    --wp-border: #e5e5ea;
+    --wp-border-soft: #f0f0f3;
+    --wp-ink: #111827;
+    --wp-ink-secondary: #4b5563;
+    --wp-muted: #6b7280;
+    --wp-blue: #3858e9;
+    --wp-blue-soft: #eff3ff;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    font-weight: 400 !important;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--wp-bg);
+    color: var(--wp-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+.proto-topbar {
+    background: var(--wp-card);
+    border-bottom: 1px solid var(--wp-border);
+    padding: 12px 20px;
+}
+
+.proto-topbar-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.proto-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--wp-ink);
+    text-decoration: none;
+}
+
+.proto-svg {
+    width: 20px;
+    height: 20px;
+    color: var(--wp-blue);
+    flex-shrink: 0;
+}
+
+.proto-brand-title { font-size: 16px; color: var(--wp-ink); }
+.proto-brand-sub { font-size: 12px; color: var(--wp-muted); }
+.proto-h1 { margin: 0; font-size: 20px; color: var(--wp-ink); }
+.proto-h2 { margin: 0; font-size: 15px; color: var(--wp-ink); }
+.proto-note { margin: 0; font-size: 12px; color: var(--wp-muted); }
+
+.proto-nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 13px;
+}
+
+.proto-nav-links a {
+    color: var(--wp-ink-secondary);
+    text-decoration: none;
+}
+
+.proto-nav-links a.is-current,
+.proto-nav-links a:hover {
+    color: var(--wp-blue);
+}
+
+.proto-shell {
+    max-width: 1140px;
+    margin: 24px auto 56px;
+    padding: 0 20px;
+}
+
+.proto-section {
+    margin-bottom: 28px;
+}
+
+.proto-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.proto-h1 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--wp-ink);
+}
+
+.proto-h2 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--wp-ink);
+}
+
+.proto-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--wp-muted);
+}
+
+.proto-segmented {
+    display: inline-flex;
+    background: var(--wp-card);
+    border: 1px solid var(--wp-border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    width: fit-content;
+}
+
+.proto-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--wp-ink-secondary);
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.proto-seg-btn.is-active {
+    background: var(--wp-bg);
+    color: var(--wp-blue);
+}
+
+.proto-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.proto-grid-portal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.proto-card {
+    background: var(--wp-card);
+    border: 1px solid var(--wp-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    min-width: 0;
+}
+
+.proto-card-dark {
+    background: #16181d;
+    border-color: #2e323c;
+    color: #f3f4f6;
+}
+
+.proto-label-sm {
+    font-size: 12px;
+    color: var(--wp-muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Perpetual Calendar Grid (Portal & Mini Widget) */
+.cal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.cal-title {
+    font-size: 16px;
+    color: var(--wp-ink);
+}
+
+.cal-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cal-btn {
+    background: var(--wp-card);
+    border: 1px solid var(--wp-border);
+    color: var(--wp-ink-secondary);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cal-btn:hover {
+    border-color: var(--wp-blue);
+    color: var(--wp-blue);
+}
+
+.cal-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.cal-table th {
+    font-size: 12px;
+    color: var(--wp-muted);
+    padding: 8px 4px;
+    text-align: center;
+    border-bottom: 1px solid var(--wp-border-soft);
+}
+
+.cal-table td {
+    padding: 4px 2px;
+    vertical-align: top;
+    text-align: center;
+}
+
+.cal-day-btn {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 6px;
+    padding: 7px 2px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: inherit;
+}
+
+.cal-day-btn:hover {
+    background: var(--wp-bg);
+}
+
+.cal-day-btn.is-selected {
+    border-color: var(--wp-blue);
+    background: var(--wp-blue-soft);
+}
+
+.cal-num {
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+.cal-sub {
+    font-size: 11px;
+    color: var(--wp-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-sub.is-term {
+    color: var(--wp-blue);
+}
+
+.cal-tag {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 10px;
+    line-height: 1.3;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--wp-bg);
+    color: var(--wp-ink-secondary);
+}
+
+.cal-tag.is-off {
+    background: var(--wp-blue-soft);
+    color: var(--wp-blue);
+}
+
+/* Detail Side Card */
+.detail-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--wp-border-soft);
+    margin-bottom: 14px;
+}
+
+.detail-big-num {
+    font-size: 42px;
+    line-height: 1;
+    color: var(--wp-ink);
+}
+
+.detail-pill {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--wp-border);
+    color: var(--wp-ink-secondary);
+    background: var(--wp-bg);
+}
+
+.detail-pill.is-off {
+    background: var(--wp-blue-soft);
+    color: var(--wp-blue);
+    border-color: transparent;
+}
+
+.detail-kv-list {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 8px 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.detail-k {
+    color: var(--wp-muted);
+}
+
+.detail-v {
+    color: var(--wp-ink);
+}
+
+.almanac-box {
+    border-top: 1px solid var(--wp-border-soft);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.alm-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.alm-chip {
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--wp-bg);
+    color: var(--wp-ink-secondary);
+    flex-shrink: 0;
+}
+
+.alm-chip.is-yi {
+    background: var(--wp-blue-soft);
+    color: var(--wp-blue);
+}
+
+.hours-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.hour-cell {
+    background: var(--wp-bg);
+    border-radius: 4px;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--wp-ink-secondary);
+}
+
+/* Calculator & Snippet Cards */
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.field-row label {
+    font-size: 12px;
+    color: var(--wp-ink-secondary);
+}
+
+.field-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--wp-border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--wp-ink);
+    background: var(--wp-card);
+}
+
+.btn-primary {
+    background: var(--wp-blue);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 15px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.calc-result {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--wp-bg);
+    border: 1px solid var(--wp-border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--wp-ink);
+}
+
+.code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--wp-bg);
+    border: 1px solid var(--wp-border);
+    border-radius: 6px;
+    margin-top: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.code-bar code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--wp-ink);
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Tier-A Admin Shell Preview */
+.tier-a-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--wp-border);
+    margin-bottom: 16px;
+}
+
+.tier-a-tabs {
+    display: flex;
+    gap: 18px;
+    border-bottom: 1px solid var(--wp-border);
+    margin-bottom: 18px;
+}
+
+.tier-a-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 2px;
+    margin-bottom: -1px;
+    font-size: 13px;
+    color: var(--wp-ink-secondary);
+    cursor: pointer;
+}
+
+.tier-a-tab.is-active {
+    color: var(--wp-blue);
+    border-bottom-color: var(--wp-blue);
+}
+
+.tier-a-row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--wp-border-soft);
+}
+
+.tier-a-row:last-child {
+    border-bottom: none;
+}
+
+@media screen and (max-width: 860px) {
+    .proto-grid-3,
+    .proto-grid-portal,
+    .calc-grid,
+    .tier-a-row {
+        grid-template-columns: 1fr;
+    }
+
+    .hours-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

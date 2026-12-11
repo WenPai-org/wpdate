@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文派日历 WPDate v2.1 · 前台挂件矩阵与档 A 后台交互原型</title>
+    <link rel="stylesheet" href="../assets/css/wpdate-front.css">
+    <link rel="stylesheet" href="./prototype-ui.css">
+</head>
+<body>
+    <header class="proto-topbar">
+        <div class="proto-topbar-inner">
+            <div class="proto-brand">
+                <svg class="proto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <div>
+                    <div class="proto-brand-title">文派日历 · 插件挂件与后台视觉确认稿</div>
+                    <div class="proto-brand-sub">覆盖三大前台双栖组件（区块 / 小工具 / 短代码）与文派 4.0 档 A 设置壳</div>
+                </div>
+            </div>
+            <nav class="proto-nav-links" aria-label="原型视图切换">
+                <a href="./widgets-and-admin.html" class="is-current">插件挂件与后台</a>
+                <a href="./wpcy-date-portal.html">wpcy.com/date 在线万年历门户</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="proto-shell">
+        <section class="proto-section">
+            <div class="proto-section-head">
+                <div>
+                    <h1 class="proto-h1">一、WPDate 三大前台挂件矩阵</h1>
+                    <p class="proto-note">默认零黄历词库负担，支持整页静态缓存跨午夜东八区日期校准、深浅外观与港澳台纯农历模式。</p>
+                </div>
+                <div class="proto-segmented" role="group" aria-label="挂件状态预览切换">
+                    <button type="button" class="proto-seg-btn is-active" data-widget-preset="default">默认简洁态</button>
+                    <button type="button" class="proto-seg-btn" data-widget-preset="almanac">开启现代宜忌</button>
+                    <button type="button" class="proto-seg-btn" data-widget-preset="hant">港澳台纯农历（繁体）</button>
+                    <button type="button" class="proto-seg-btn" data-widget-preset="dark">深色主题态</button>
+                </div>
+            </div>
+
+            <div class="proto-grid-3">
+                <div class="proto-card" id="stage-card-1">
+                    <div class="proto-label-sm">
+                        <span>挂件 1 · 今日日历卡片</span>
+                        <code>wpdate/today-card</code>
+                    </div>
+                    <div class="wpdate-widget-root wpdate-today-card wpdate-theme-light" id="demo-today-card">
+                        <div class="wpdate-card-top">
+                            <span class="wpdate-card-ym" id="demo-ym">2026-02 · 星期二</span>
+                            <span class="wpdate-badge wpdate-badge-off" id="demo-badge">法定休假</span>
+                        </div>
+                        <div class="wpdate-card-main">
+                            <span class="wpdate-big-day" id="demo-day">17</span>
+                            <div class="wpdate-card-lunar-meta">
+                                <div class="wpdate-lunar-primary" id="demo-lunar">农历 丙午马年正月初一</div>
+                                <div class="wpdate-lunar-tags" id="demo-tags">春节 · 鱼陟负冰</div>
+                            </div>
+                        </div>
+                        <div class="wpdate-almanac-rows" id="demo-almanac" hidden>
+                            <div class="wpdate-alm-row">
+                                <span class="wpdate-alm-tag is-yi">宜</span>
+                                <span>祭祀 · 祈福 · 出行 · 会亲友</span>
+                            </div>
+                            <div class="wpdate-alm-row">
+                                <span class="wpdate-alm-tag is-ji">忌</span>
+                                <span>嫁娶 · 入宅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="proto-card" id="stage-card-2">
+                    <div class="proto-label-sm">
+                        <span>挂件 2 · 紧凑迷你月历</span>
+                        <code>wpdate/mini-calendar</code>
+                    </div>
+                    <div class="wpdate-widget-root wpdate-month-card wpdate-theme-light" id="demo-mini-cal">
+                        <div class="wpdate-month-toolbar">
+                            <span class="wpdate-month-head" id="mini-cal-title">2026 年 02 月</span>
+                            <div class="wpdate-month-nav">
+                                <button type="button" class="wpdate-nav-btn" id="mini-prev" aria-label="上个月">&lsaquo;</button>
+                                <button type="button" class="wpdate-nav-btn" id="mini-today" aria-label="回到今天">今</button>
+                                <button type="button" class="wpdate-nav-btn" id="mini-next" aria-label="下个月">&rsaquo;</button>
+                            </div>
+                        </div>
+                        <table class="wpdate-month-table" role="grid">
+                            <thead>
+                                <tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr>
+                            </thead>
+                            <tbody id="mini-cal-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="proto-card" id="stage-card-3">
+                    <div class="proto-label-sm">
+                        <span>挂件 3 · 假期倒计时与营业横幅</span>
+                        <code>wpdate/holiday-banner</code>
+                    </div>
+                    <div class="field-row">
+                        <label>节前倒计时态（常态）</label>
+                        <div class="wpdate-widget-root wpdate-banner wpdate-theme-light" id="demo-banner-pre">
+                            <span class="wpdate-banner-dot"></span>
+                            <span class="wpdate-banner-text" id="demo-banner-pre-txt">距离 春节 假期还有 5 天 · 2026-02-15 起连休 9 天</span>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <label>假期及自定义物流停发态（电商商品页联动）</label>
+                        <div class="wpdate-widget-root wpdate-banner wpdate-theme-light" id="demo-banner-on">
+                            <span class="wpdate-banner-dot"></span>
+                            <span class="wpdate-banner-text" id="demo-banner-on-txt">春节假期服务提示：2026-02-12 至 02-23 暂停快递发出，预计 2026-02-24（星期二）恢复处理。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="proto-section">
+            <div class="proto-section-head">
+                <div>
+                    <h2 class="proto-h1">二、文派 4.0 档 A 后台设置页（含渐进显露与三态核验）</h2>
+                    <p class="proto-note">严格作用域隔离，全站 400 字重，右侧独立页内帮助抽屉，支持正常态与断网本地回退态切换。</p>
+                </div>
+                <div class="proto-segmented" role="group" aria-label="后台运行状态切换">
+                    <button type="button" class="proto-seg-btn is-active" data-admin-state="normal">正常同步态</button>
+                    <button type="button" class="proto-seg-btn" data-admin-state="fallback">断网回退本地快照态</button>
+                </div>
+            </div>
+
+            <div class="proto-card">
+                <div class="tier-a-header">
+                    <div class="proto-brand">
+                        <svg class="proto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polyline points="12 7 12 12 15 15"></polyline>
+                        </svg>
+                        <div>
+                            <div class="proto-brand-title">文派日历（WPDate v2.1）</div>
+                            <div class="proto-brand-sub" id="admin-health-line">法定节假日数据已与公共网关同步（版本 2026.12.11-2 · 内置 2026 / 2027 快照）</div>
+                        </div>
+                    </div>
+                    <button type="button" class="cal-btn" id="toggle-help-btn">使用帮助</button>
+                </div>
+
+                <div class="tier-a-tabs" role="tablist">
+                    <button type="button" class="tier-a-tab is-active" data-admin-tab="tab-display">日历与显示</button>
+                    <button type="button" class="tier-a-tab" data-admin-tab="tab-holiday">节假日与营业日</button>
+                    <button type="button" class="tier-a-tab" data-admin-tab="tab-dev">挂件与接口</button>
+                </div>
+
+                <div id="tab-display">
+                    <div class="tier-a-row">
+                        <div>
+                            <div>启用文章日期增强</div>
+                            <div class="proto-note">关闭时下属模板与元素选项自动整块收起。</div>
+                        </div>
+                        <div>
+                            <label><input type="checkbox" id="proto-enable-lunar" checked> 在前台文章发布日期旁附加农历或节气标识</label>
+                        </div>
+                    </div>
+                    <div id="proto-sub-rows">
+                        <div class="tier-a-row">
+                            <div>
+                                <div>显示模板与实时预览</div>
+                                <div class="proto-note">自动跳过机器时间属性、RSS 与 JSON 接口。</div>
+                            </div>
+                            <div>
+                                <input type="text" class="field-input" id="proto-fmt-input" value="%date%（%lunar% · %solar_term% %holiday_badge%）">
+                                <div class="calc-result" id="proto-fmt-preview">2026年2月4日（乙巳蛇年腊月十七 · 立春）</div>
+                            </div>
+                        </div>
+                        <div class="tier-a-row">
+                            <div>
+                                <div>历法简繁字形</div>
+                                <div class="proto-note">自动识别 zh_TW 与 zh_HK 站点语言环境。</div>
+                            </div>
+                            <div>
+                                <select class="field-input">
+                                    <option>跟随站点语言自动适配（默认）</option>
+                                    <option>固定使用简体中文</option>
+                                    <option>固定使用繁体中文</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-holiday" hidden>
+                    <div class="tier-a-row">
+                        <div>
+                            <div>法定休班地域模式</div>
+                            <div class="proto-note">港澳台及海外站点可切纯农历模式隐藏大陆调休角标。</div>
+                        </div>
+                        <div>
+                            <select class="field-input">
+                                <option>中国大陆国务院法定节假日与调休补班（默认）</option>
+                                <option>纯农历与二十四节气模式（隐藏大陆休/班角标）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="tier-a-row">
+                        <div>
+                            <div>公共日历网关与校验</div>
+                            <div class="proto-note">校验 SHA-256 摘要，不可达时自动回退本地内置快照。</div>
+                        </div>
+                        <div>
+                            <select class="field-input">
+                                <option>自动主备切换（api.wpcy.com 优先，失败转海外 api.wpcy.net）</option>
+                                <option>固定国内主网关（https://api.wpcy.com/date/v1）</option>
+                                <option>固定海外镜像（https://api.wpcy.net/date/v1）</option>
+                            </select>
+                            <div class="calc-result" id="admin-sync-box">当前数据源：远端已校验缓存（SHA-256 一致 · 最近同步 2026-12-11 07:00 UTC+8）</div>
+                        </div>
+                    </div>
+                    <div class="tier-a-row">
+                        <div>
+                            <div>站点自定义休班覆写</div>
+                            <div class="proto-note">用于电商提前停发快递或店庆休假，默认折叠收纳。</div>
+                        </div>
+                        <div>
+                            <details>
+                                <summary class="proto-note">展开编辑自定义休/班日期区间</summary>
+                                <textarea class="field-input" rows="3">2027-02-02..2027-02-04 | 春节物流提前停发 | 休</textarea>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-dev" hidden>
+                    <div class="field-row">
+                        <label>古腾堡区块与短代码</label>
+                        <div class="code-bar"><code>[wpdate_today_card show_almanac="0"]  [wpdate_calendar]  [wpdate_holiday_banner]</code></div>
+                    </div>
+                    <div class="field-row">
+                        <label>文派公共静态日历网关（免密钥只读 JSON 与 OpenAPI）</label>
+                        <div class="code-bar"><code>https://api.wpcy.com/date/v1/almanac/2026/02.json</code></div>
+                    </div>
+                </div>
+
+                <div id="admin-help-drawer" class="calc-result" hidden>
+                    使用帮助：1. 常规建站开启「文章日期增强」并在古腾堡区块或外观小工具中拖入「文派日历」组件即可；2. 开启整页静态缓存时，前台挂件会在浏览器端按东八区时间自动校准今日日期；3. 重置或卸载插件将清理全部本地缓存与定时同步任务。
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="./widgets-and-admin.js"></script>
+</body>
+</html>

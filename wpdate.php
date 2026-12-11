@@ -2,8 +2,8 @@
 /**
  * Plugin Name: WPDate
  * Plugin URI: https://wpcy.com/date
- * Description: 文派日历（WPDate）为 WordPress 提供精准中国农历、二十四节气、相对时间美化与国务院法定节假日及调休补班计算服务。
- * Version: 2.0.0
+ * Description: 文派日历（WPDate）为 WordPress 提供精准中国农历、二十四节气、相对时间美化、前台日历小工具与国务院法定节假日及调休补班计算服务。
+ * Version: 2.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: WPCY.COM
@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
     exit;
 }
 
-define( 'WPDATE_VERSION', '2.0.0' );
-define( 'WPLC_VERSION', '2.0.0' );
+define( 'WPDATE_VERSION', '2.1.0' );
+define( 'WPLC_VERSION', '2.1.0' );
 
 if ( ! defined( 'WPDATE_PLUGIN_DIR' ) ) {
     define(
@@ -42,6 +42,8 @@ if ( ! defined( 'WPLC_PLUGIN_URL' ) ) {
     define( 'WPLC_PLUGIN_URL', WPDATE_PLUGIN_URL );
 }
 
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-i18n.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-overrides.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-lunar.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-holiday-store.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-sync.php';
@@ -49,12 +51,14 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-calculator.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/functions-wpdate.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-rest.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-frontend.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-widgets.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-wp-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
 
 /**
- * Boot WPDate v2.0 services and WordPress hooks.
+ * Boot WPDate services and WordPress hooks.
  */
 function wpdate_lunar_calendar_init() {
     return WPDate_Lunar_Calendar::get_instance();
@@ -70,6 +74,10 @@ function wpdate_lunar_calendar_activate(): void {
         add_option( 'wplc_show_lunar_in_admin', true );
         add_option( 'wpdate_enable_relative_time', false );
         add_option( 'wpdate_gateway_mode', 'auto' );
+        add_option( 'wpdate_region_mode', 'cn_statutory' );
+        add_option( 'wpdate_script_variant', 'auto' );
+        add_option( 'wpdate_custom_overrides', '' );
+        add_option( 'wpdate_woo_shipping_notice', false );
         add_option( 'wpdate_work_start', '09:30' );
         add_option( 'wpdate_work_end', '17:30' );
     }
@@ -86,7 +94,7 @@ function wpdate_lunar_calendar_activate(): void {
 }
 
 /**
- * Plugin deactivation: clear transients via standard WP API (object-cache safe) & unschedule cron.
+ * Plugin deactivation: clear transients via standard WP API & unschedule cron.
  */
 function wpdate_lunar_calendar_deactivate(): void {
     if ( function_exists( 'delete_transient' ) ) {

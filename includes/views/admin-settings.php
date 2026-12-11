@@ -8,6 +8,11 @@
  * @var bool                 $enable_rel
  * @var bool                 $admin_greet
  * @var string               $format
+ * @var string               $region_mode
+ * @var string               $script_variant
+ * @var string               $custom_overrides
+ * @var bool                 $woo_notice
+ * @var bool                 $has_woo
  * @var array<string, mixed> $items
  * @var string               $work_start
  * @var string               $work_end
@@ -32,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
             </svg>
             <div>
                 <h1 class="wpdate-heading">文派日历</h1>
-                <p class="wpdate-subtitle">中国农历、二十四节气与国务院法定节假日调休工作日服务 · v<?php echo esc_html( WPDATE_VERSION ); ?></p>
+                <p class="wpdate-subtitle">中国农历、二十四节气、前台日历挂件与国务院法定节假日调休工作日服务 · v<?php echo esc_html( WPDATE_VERSION ); ?></p>
             </div>
         </div>
         <div class="wpdate-status-pill">
@@ -46,7 +51,7 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
     <nav class="wpdate-tabs" aria-label="文派日历设置分区">
         <a href="<?php echo esc_url( admin_url( 'options-general.php?page=' . WPDate_Admin::MENU_SLUG . '&tab=display' ) ); ?>" class="wpdate-tab <?php echo 'display' === $active_tab ? 'is-active' : ''; ?>">日历与显示</a>
         <a href="<?php echo esc_url( admin_url( 'options-general.php?page=' . WPDate_Admin::MENU_SLUG . '&tab=gateway' ) ); ?>" class="wpdate-tab <?php echo 'gateway' === $active_tab ? 'is-active' : ''; ?>">节假日与网关</a>
-        <a href="<?php echo esc_url( admin_url( 'options-general.php?page=' . WPDate_Admin::MENU_SLUG . '&tab=developer' ) ); ?>" class="wpdate-tab <?php echo 'developer' === $active_tab ? 'is-active' : ''; ?>">接口与短代码</a>
+        <a href="<?php echo esc_url( admin_url( 'options-general.php?page=' . WPDate_Admin::MENU_SLUG . '&tab=developer' ) ); ?>" class="wpdate-tab <?php echo 'developer' === $active_tab ? 'is-active' : ''; ?>">挂件与接口</a>
     </nav>
 
     <?php if ( 'developer' !== $active_tab ) : ?>
@@ -124,6 +129,20 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
 
                 <div class="wpdate-row">
                     <div class="wpdate-label">
+                        <label for="wpdate-script-variant">历法文字简繁字形</label>
+                        <small>默认跟随 WordPress 站点语言环境自动适配简体中文与港澳台繁体专名。</small>
+                    </div>
+                    <div class="wpdate-control">
+                        <select id="wpdate-script-variant" name="wpdate_script_variant" class="wpdate-select">
+                            <option value="auto" <?php selected( $script_variant, 'auto' ); ?>>跟随站点语言自动适配（zh_TW / zh_HK 自动繁体）</option>
+                            <option value="hans" <?php selected( $script_variant, 'hans' ); ?>>固定使用简体中文（农历 / 惊蛰 / 谷雨）</option>
+                            <option value="hant" <?php selected( $script_variant, 'hant' ); ?>>固定使用繁体中文（農曆 / 驚蟄 / 穀雨）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="wpdate-row">
+                    <div class="wpdate-label">
                         <span>仪表盘今日农历提示</span>
                         <small>在后台仪表盘首页顶部安静显示当日农历、节气与法定休班状态。</small>
                     </div>
@@ -139,8 +158,21 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
             <div class="wpdate-panel" <?php echo 'gateway' !== $active_tab ? 'hidden' : ''; ?>>
                 <div class="wpdate-row">
                     <div class="wpdate-label">
+                        <label for="wpdate-region-mode">法定休班地域模式</label>
+                        <small>面向港澳台或海外华人的站点可切为纯农历模式，隐藏中国大陆周末调休补班角标。</small>
+                    </div>
+                    <div class="wpdate-control">
+                        <select id="wpdate-region-mode" name="wpdate_region_mode" class="wpdate-select">
+                            <option value="cn_statutory" <?php selected( $region_mode, 'cn_statutory' ); ?>>中国大陆国务院法定节假日与调休补班（默认）</option>
+                            <option value="lunar_only" <?php selected( $region_mode, 'lunar_only' ); ?>>纯农历与二十四节气模式（隐藏大陆法定休/班角标）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="wpdate-row">
+                    <div class="wpdate-label">
                         <label for="wpdate-gateway-mode">公共日历网关线路</label>
-                        <small>用于同步国务院年度法定节假日与调休补班数据，断网时自动回退本地内置快照。</small>
+                        <small>用于同步年度法定节假日与按需加载月度黄历分片，断网时自动回退本地快照。</small>
                     </div>
                     <div class="wpdate-control">
                         <select id="wpdate-gateway-mode" name="wpdate_gateway_mode" class="wpdate-select">
@@ -198,6 +230,34 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
                         <input type="time" name="wpdate_work_end" value="<?php echo esc_attr( $work_end ); ?>" class="wpdate-time-input">
                     </div>
                 </div>
+
+                <?php if ( $has_woo ) : ?>
+                    <div class="wpdate-row">
+                        <div class="wpdate-label">
+                            <span>WooCommerce 商品页假期物流提示</span>
+                            <small>节前 3 天及法定休假期间在商品购买按钮上方自动显示停发与恢复发货日期提示。</small>
+                        </div>
+                        <div class="wpdate-control">
+                            <label class="wpdate-switch">
+                                <input type="checkbox" name="wpdate_woo_shipping_notice" value="1" <?php checked( $woo_notice ); ?>>
+                                <span class="wpdate-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <div class="wpdate-row">
+                    <div class="wpdate-label">
+                        <label for="wpdate-custom-overrides">站点自定义休班覆写（可选）</label>
+                        <small>用于电商提前停发快递或店庆休假，优先级高于默认法定表。</small>
+                    </div>
+                    <div class="wpdate-control">
+                        <details class="wpdate-fold" <?php echo '' !== trim( $custom_overrides ) ? 'open' : ''; ?>>
+                            <summary>展开编辑自定义休/班日期区间</summary>
+                            <textarea id="wpdate-custom-overrides" name="wpdate_custom_overrides" rows="4" class="wpdate-input" placeholder="2027-02-02..2027-02-04 | 春节物流提前停发 | 休"><?php echo esc_textarea( $custom_overrides ); ?></textarea>
+                        </details>
+                    </div>
+                </div>
             </div>
 
             <div class="wpdate-actions">
@@ -206,19 +266,19 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
         </form>
     <?php else : ?>
         <div class="wpdate-card">
-            <h2 class="wpdate-section-title">WordPress REST 路由与公共网关调用参考</h2>
-            <p class="wpdate-section-desc">以下只读接口可直接供站群主题、小程序、企业工单 SLA 时钟与自动化脚本调用。</p>
+            <h2 class="wpdate-section-title">前台挂件、WordPress REST 路由与公共日历网关参考</h2>
+            <p class="wpdate-section-desc">支持古腾堡原生区块（搜索「文派日历」）、经典侧栏小工具与以下短代码或只读接口。</p>
 
             <?php
             $snippets = array(
-                '单日公农历与休班查询' => $rest_base . '/day?date=2026-02-14',
-                '区间工作日与调休统计' => $rest_base . '/workdays?start=2026-02-14&end=2026-02-28',
-                '跨节假日工作时长推算' => $rest_base . '/workdays?start_datetime=2026-02-14%2016:30:00&add_hours=2',
-                '整年国务院节假日快照' => $rest_base . '/year/2026',
-                '文派公共日历静态主源' => 'https://api.wpcy.com/date/v1/cn/latest.json',
-                '文派公共日历海外镜像' => 'https://api.wpcy.net/date/v1/cn/latest.json',
-                '文章内短代码调用示例' => '[wpdate_today]  [lunar_date format="%date% (%lunar%)"]  [wpdate_calendar year="2026" month="2"]',
-                'PHP 开发者函数示例'   => "wpdate_is_workday('2026-02-14'); // true (春节前周六调休补班)",
+                '挂件 1 · 今日日历卡片（可选开启现代宜忌）' => '[wpdate_today_card show_almanac="0" theme="light"]',
+                '挂件 2 · 紧凑迷你月历（客户端无刷新翻月）' => '[wpdate_calendar year="2026" month="2" theme="light"]',
+                '挂件 3 · 假期倒计时与店铺营业提示条'       => '[wpdate_holiday_banner mode="auto" lead_days="7"]',
+                'REST · 单日公农历与休班查询'               => $rest_base . '/day?date=2026-02-14',
+                'REST · 跨节假日工作时长推算'               => $rest_base . '/workdays?start_datetime=2026-02-14%2016:30:00&add_hours=2',
+                '公共网关 · 滚动三年国务院调休静态源'       => 'https://api.wpcy.com/date/v1/cn/latest.json',
+                '公共网关 · 月度全量历法与现代黄历分片'     => 'https://api.wpcy.com/date/v1/almanac/2026/02.json',
+                '公共网关 · OpenAPI 3.1 机器可读规范'       => 'https://api.wpcy.com/date/v1/openapi.json',
             );
             foreach ( $snippets as $title => $code ) :
                 ?>
