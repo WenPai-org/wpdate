@@ -437,6 +437,59 @@ $banner_on  = $widgets->render_holiday_banner( array( 'date' => '2026-02-17' ) )
 assert_true( false !== strpos( $banner_pre, '2026-02-15' ), 'Pre-holiday banner previews 2026-02-15 Spring Festival start' );
 assert_true( false !== strpos( $banner_on, '2026-02-24' ), 'Active holiday banner displays 2026-02-24 resume workday' );
 
+// 6e. WPDate_Updater (`updates.wenpai.net` cloud bridge + HTTPS enforcement + local fallback).
+$updater = new WPDate_Updater(
+    'wpdate/wpdate.php',
+    '2.1.0',
+    static function ( string $url ): ?array {
+        if ( false !== strpos( $url, 'update-check' ) ) {
+            return array(
+                'plugins' => array(
+                    'wpdate/wpdate.php' => array(
+                        'version' => '2.2.0',
+                        'package' => 'https://downloads.feicode.com/WenPai-org/wpdate/releases/download/v2.2.0/wpdate-2.2.0.zip',
+                        'icons'   => array(
+                            '1x'  => 'https://updates.wenpai.net/assets/wpdate/icon-128x128.png',
+                            'svg' => 'https://updates.wenpai.net/assets/wpdate/icon-256x256.svg',
+                        ),
+                        'url'     => '',
+                    ),
+                ),
+            );
+        }
+        return null;
+    }
+);
+
+$upd_res = $updater->check_update( false, array(), 'wpdate/wpdate.php', array() );
+assert_true( is_object( $upd_res ), 'WPDate_Updater returns update object on new version' );
+assert_eq( '2.2.0', $upd_res->new_version, 'WPDate_Updater parses new_version 2.2.0' );
+assert_eq( 'https://wpcy.com/date', $upd_res->url, 'WPDate_Updater normalizes product homepage to https://wpcy.com/date' );
+assert_eq( false, isset( $upd_res->icons['svg'] ), 'WPDate_Updater strips broken svg icon entry' );
+
+$insecure_updater = new WPDate_Updater(
+    'wpdate/wpdate.php',
+    '2.1.0',
+    static function (): array {
+        return array(
+            'plugins' => array(
+                'wpdate/wpdate.php' => array(
+                    'version' => '2.2.0',
+                    'package' => 'http://insecure.invalid/wpdate.zip',
+                ),
+            ),
+        );
+    }
+);
+$insecure_res = $insecure_updater->check_update( false, array(), 'wpdate/wpdate.php', array() );
+assert_eq( '', $insecure_res->package, 'WPDate_Updater rejects non-HTTPS package URL' );
+
+$info_args       = new stdClass();
+$info_args->slug = 'wpdate';
+$info_res        = $updater->plugin_info( false, 'plugin_information', $info_args );
+assert_true( is_object( $info_res ), 'WPDate_Updater::plugin_info falls back to local header info on 404' );
+assert_eq( 'https://wpcy.com/date', $info_res->homepage, 'WPDate_Updater::plugin_info fallback homepage is https://wpcy.com/date' );
+
 echo sprintf( "Assertions: %d | Failures: %d\n", $assertions, $failures );
 if ( $failures > 0 ) {
     exit( 1 );

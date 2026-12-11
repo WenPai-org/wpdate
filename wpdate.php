@@ -54,8 +54,13 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-frontend.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-wp-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-updater.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
+
+if ( function_exists( 'plugin_basename' ) ) {
+    new WPDate_Updater( plugin_basename( __FILE__ ), WPDATE_VERSION );
+}
 
 /**
  * Boot WPDate services and WordPress hooks.
