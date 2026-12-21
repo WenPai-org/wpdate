@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: WPDate
+ * Plugin Name: 文派日历
  * Plugin URI: https://wpcy.com/date
- * Description: 文派日历（WPDate）为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历挂件与国务院法定节假日及调休补班计算服务。
+ * Description: 文派日历（WPDate）：为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历挂件与国务院法定节假日及调休补班计算服务。
  * Version: 2.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4

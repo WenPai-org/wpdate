@@ -84,7 +84,7 @@ class WPDate_Suite {
         if ( ! $hide_links ) {
             return $display;
         }
-        if ( isset( $display['docs_url'] ) && 'https://wpcy.com/date' === rtrim( trim( (string) $display['docs_url'] ), '/' ) ) {
+        if ( isset( $display['docs_url'] ) && in_array( rtrim( trim( (string) $display['docs_url'] ), '/' ), array( 'https://wpcy.com/document', 'https://wpcy.com/date' ), true ) ) {
             $display['docs_url'] = '';
         }
         if ( isset( $display['homepage_url'] ) && 'https://wpcy.com/date' === rtrim( trim( (string) $display['homepage_url'] ), '/' ) ) {
@@ -123,7 +123,7 @@ class WPDate_Suite {
             'brand'        => self::tr( '文派日历' ),
             'plugin_name'  => 'WPDate',
             'homepage_url' => 'https://wpcy.com/date',
-            'docs_url'     => 'https://wpcy.com/date',
+            'docs_url'     => 'https://wpcy.com/document',
             'feedback_url' => $feedback_url,
             'hide_links'   => false,
             'whitelabel'   => false,
@@ -192,7 +192,7 @@ class WPDate_Suite {
                 'menu_slug'    => WPDate_Admin::MENU_SLUG,
                 'settings_url' => WPDate_Admin::page_url( 'overview' ),
                 'homepage_url' => 'https://wpcy.com/date',
-                'docs_url'     => '' !== $display['docs_url'] ? $display['docs_url'] : 'https://wpcy.com/date',
+                'docs_url'     => '' !== $display['docs_url'] ? $display['docs_url'] : 'https://wpcy.com/document',
                 'support_url'  => '' !== $display['feedback_url'] ? $display['feedback_url'] : 'https://meta.cyberforums.com/c/wenpai/2',
             )
         );

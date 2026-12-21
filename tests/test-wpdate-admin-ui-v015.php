@@ -219,7 +219,8 @@ assert_true( $kit_info['booted'], 'wenpai-admin-ui booted cleanly' );
 assert_eq( '0.15.0', $kit_info['version'], 'Vendored wenpai-admin-ui version is 0.15.0' );
 
 $plugin_src = (string) file_get_contents( dirname( __DIR__ ) . '/wpdate.php' );
-assert_true( 1 === preg_match( '/^\s*\*\s*Plugin Name:\s*WPDate\s*$/m', $plugin_src ), 'Header keeps Plugin Name: WPDate' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Plugin Name:\s*文派日历\s*$/m', $plugin_src ), 'Header sets pure-Chinese Plugin Name: 文派日历 (D-56)' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Description:\s*文派日历（WPDate）：/m', $plugin_src ), 'Header Description starts with 文派日历（WPDate）： (D-56)' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Version:\s*2\.1\.0\s*$/m', $plugin_src ), 'Header keeps Version: 2.1.0' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Author:\s*文派开源\s*$/m', $plugin_src ), 'Header sets Author: 文派开源' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Update URI:\s*https:\/\/updates\.wenpai\.net\s*$/m', $plugin_src ), 'Header keeps Update URI' );
@@ -400,7 +401,11 @@ $action_links = apply_filters( 'plugin_action_links_wpdate/wpdate.php', array( '
 assert_contains( 'options-general.php?page=wpdate', $action_links[0], 'plugins.php prepends 设置 link' );
 
 $row_meta = apply_filters( 'plugin_row_meta', array( '<a href="https://wpcy.com/date">访问插件主页</a>' ), 'wpdate/wpdate.php' );
-assert_eq( 2, count( $row_meta ), 'plugins.php row_meta deduplicates homepage URL and appends 问题反馈' );
+$row_meta_html = implode( ' ', $row_meta );
+assert_eq( 2, count( $row_meta ), 'plugins.php row_meta deduplicates homepage URL and appends distinct 文档 link' );
+assert_contains( '>文档<', $row_meta_html, 'plugins.php row_meta renders 文档 link (D-56)' );
+assert_contains( 'https://wpcy.com/document', $row_meta_html, 'plugins.php row_meta uses distinct docs_url' );
+assert_not_contains( '问题反馈', $row_meta_html, 'plugins.php row_meta drops 问题反馈 (D-56)' );
 
 add_filter(
     'wenpai_plugin_display',
@@ -422,7 +427,8 @@ assert_eq( 0, count( $wl_meta ), 'White-label hide_links strips default homepage
 $wl_overview = render_wpdate_tab( $admin, 'overview' );
 assert_contains( '企业日历服务', $wl_overview, 'White-label custom brand replaces header and footer brand' );
 assert_not_contains( 'cyberforums.com', $wl_overview, 'White-label hides default Cyberforums feedback button' );
-assert_not_contains( 'wpcy.com/date', $wl_overview, 'White-label hides default footer docs URL' );
+assert_not_contains( 'wpcy.com/date', $wl_overview, 'White-label hides default official homepage URL' );
+assert_not_contains( 'wpcy.com/document', $wl_overview, 'White-label hides default footer docs URL' );
 remove_all_filters( 'wenpai_plugin_display' );
 WPDate_Suite::reset_for_tests();
 WPDate_Suite::init();
