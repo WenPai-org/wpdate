@@ -3,6 +3,8 @@
 .forgejo
 .gitignore
 .distignore
+docs
+dist
 tests
 scripts
 tools
