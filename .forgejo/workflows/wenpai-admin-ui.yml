@@ -15,7 +15,7 @@ jobs:
       # vendor 进插件的 kit 目录。
       WENPAI_KIT_DIR: lib/wenpai-admin-ui
       # 期望的 kit 版本（与 lib/wenpai-admin-ui/VERSION 一致）。
-      WENPAI_KIT_VERSION: '0.15.0'
+      WENPAI_KIT_VERSION: '0.16.1'
       # '1'：产品后台 CSS 里的裸色值从 WARN 改为 FAIL（--strict-colors）。
       WENPAI_STRICT_COLORS: '1'
       # '1'：产品后台 CSS 里的刻度内手写间距从 WARN 改为 FAIL（--strict-spacing）。

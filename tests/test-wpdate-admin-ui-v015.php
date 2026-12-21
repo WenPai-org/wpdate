@@ -216,7 +216,7 @@ echo "=== WPDate wenpai-admin-ui v0.15.0 & Ecosystem Contract Test Suite ===\n";
 // 1. Kit Boot, Plugin Header & Settings Registration.
 $kit_info = wenpai_admin_ui_info();
 assert_true( $kit_info['booted'], 'wenpai-admin-ui booted cleanly' );
-assert_eq( '0.15.0', $kit_info['version'], 'Vendored wenpai-admin-ui version is 0.15.0' );
+assert_true( version_compare( (string) $kit_info['version'], '0.15.0', '>=' ), 'Vendored wenpai-admin-ui version is >= 0.15.0' );
 
 $plugin_src = (string) file_get_contents( dirname( __DIR__ ) . '/wpdate.php' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Plugin Name:\s*文派日历\s*$/m', $plugin_src ), 'Header sets pure-Chinese Plugin Name: 文派日历 (D-56)' );
