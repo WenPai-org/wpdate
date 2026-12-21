@@ -2,11 +2,11 @@
 /**
  * Plugin Name: WPDate
  * Plugin URI: https://wpcy.com/date
- * Description: 文派日历（WPDate）为 WordPress 提供精准中国农历、二十四节气、相对时间美化、前台日历小工具与国务院法定节假日及调休补班计算服务。
+ * Description: 文派日历（WPDate）为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历挂件与国务院法定节假日及调休补班计算服务。
  * Version: 2.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * Author: WPCY.COM
+ * Author: 文派开源
  * Author URI: https://wpcy.com
  * Update URI: https://updates.wenpai.net
  * License: GPL v2 or later
@@ -22,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WPDATE_CLI_TEST' ) ) {
 
 define( 'WPDATE_VERSION', '2.1.0' );
 define( 'WPLC_VERSION', '2.1.0' );
+if ( ! defined( 'WPDATE_PLUGIN_FILE' ) ) {
+    define( 'WPDATE_PLUGIN_FILE', __FILE__ );
+}
 
 if ( ! defined( 'WPDATE_PLUGIN_DIR' ) ) {
     define(
@@ -42,6 +45,10 @@ if ( ! defined( 'WPLC_PLUGIN_URL' ) ) {
     define( 'WPLC_PLUGIN_URL', WPDATE_PLUGIN_URL );
 }
 
+if ( is_readable( WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php' ) ) {
+    require_once WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php';
+}
+
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-i18n.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-overrides.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-lunar.php';
@@ -54,9 +61,12 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-frontend.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-wp-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-suite.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-updater.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
+
+WPDate_Suite::init();
 
 if ( function_exists( 'plugin_basename' ) ) {
     new WPDate_Updater( plugin_basename( __FILE__ ), WPDATE_VERSION );

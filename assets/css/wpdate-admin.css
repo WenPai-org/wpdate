@@ -1,433 +1,107 @@
-/* WPDate Admin Settings Stylesheet - Wenpai Clean UI Standard (font-weight: 400) */
-.wpdate-admin-app [hidden],
+/* WPDate Admin Stylesheet (wenpai-admin-ui v0.15.0 tokens, pure 400 font-weight) */
+.wpdate-subconfig[hidden],
 .wpdate-dashboard-note[hidden] {
     display: none !important;
 }
 
-.wpdate-admin-app {
-    max-width: 920px;
-    margin: 24px auto 40px;
-    color: #1d2327;
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.wpdate-admin-app *,
-.wpdate-admin-app h1,
-.wpdate-admin-app h2,
-.wpdate-admin-app h3,
-.wpdate-admin-app th,
-.wpdate-admin-app label,
-.wpdate-admin-app button {
-    font-weight: 400;
-    box-sizing: border-box;
-}
-
-.wpdate-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 22px;
-    background: #ffffff;
-    border: 1px solid #e5e5ea;
-    border-radius: 8px;
-    margin-bottom: 16px;
-}
-
-.wpdate-title-group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.wpdate-icon {
-    width: 26px;
-    height: 26px;
-    color: #3858e9;
-    flex-shrink: 0;
-}
-
-.wpdate-heading {
-    margin: 0;
-    font-size: 20px;
-    line-height: 1.3;
-    color: #111827;
-}
-
-.wpdate-subtitle {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.wpdate-status-pill {
-    padding: 4px 10px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
-    border-radius: 999px;
-    font-size: 12px;
-    color: #4b5563;
-    white-space: nowrap;
-}
-
-.wpdate-tabs {
-    display: flex;
-    gap: 6px;
-    border-bottom: 1px solid #e5e5ea;
-    margin-bottom: 16px;
-}
-
-.wpdate-tab {
-    padding: 9px 16px;
-    text-decoration: none;
-    color: #4b5563;
-    font-size: 14px;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-}
-
-.wpdate-tab:hover,
-.wpdate-tab:focus-visible {
-    color: #111827;
-    outline: none;
-}
-
-.wpdate-tab.is-active {
-    color: #3858e9;
-    border-bottom-color: #3858e9;
-}
-
-.wpdate-card {
-    background: #ffffff;
-    border: 1px solid #e5e5ea;
-    border-radius: 8px;
-    padding: 22px 24px;
-}
-
-.wpdate-row {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 20px;
-    padding: 16px 0;
-    border-bottom: 1px solid #f0f0f3;
-    align-items: start;
-}
-
-.wpdate-row:last-child {
-    border-bottom: none;
-}
-
 .wpdate-subconfig {
-    padding-left: 14px;
-    border-left: 1px solid #e5e5ea;
-    margin: 4px 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--wenpai-line-soft);
 }
 
-.wpdate-label span,
-.wpdate-label label {
-    display: block;
-    font-size: 14px;
-    color: #111827;
-    margin-bottom: 4px;
+.wpdate-subconfig > .field:first-of-type {
+    padding-top: var(--wenpai-space-4);
 }
 
-.wpdate-label small {
-    display: block;
-    font-size: 12px;
-    color: #6b7280;
-    line-height: 1.5;
-}
-
-.wpdate-input,
-.wpdate-select {
-    width: 100%;
-    max-width: 480px;
-    padding: 7px 11px;
-    font-size: 13px;
-    color: #111827;
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-}
-
-.wpdate-time-range {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.wpdate-time-input {
-    padding: 6px 10px;
-    font-size: 13px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-}
-
-.wpdate-preview-box {
-    margin-top: 10px;
-    padding: 10px 14px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    max-width: 480px;
-    font-size: 13px;
-}
-
-.wpdate-preview-tag {
-    font-size: 12px;
-    color: #6b7280;
-    padding-right: 10px;
-    border-right: 1px solid #e5e5ea;
-    white-space: nowrap;
+.wpdate-preview-wrap {
+    margin-top: var(--wenpai-space-2-5);
+    max-width: var(--wenpai-size-control-max);
 }
 
 .wpdate-checks {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 8px 14px;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: var(--wenpai-space-2) var(--wenpai-space-3-5);
+    margin-bottom: var(--wenpai-space-1-5);
 }
 
 .wpdate-check-item {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 13px;
-    color: #374151;
+    gap: var(--wenpai-space-2);
+    font-size: var(--wenpai-text-meta);
+    line-height: var(--wenpai-leading-meta);
+    font-weight: var(--wenpai-weight-regular);
+    color: var(--wenpai-ink);
     cursor: pointer;
 }
 
-.wpdate-switch {
-    position: relative;
-    display: inline-block;
-    width: 40px;
-    height: 22px;
-}
-
-.wpdate-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.wpdate-slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: #d1d5db;
-    border-radius: 999px;
-    transition: background-color 0.18s ease;
-}
-
-.wpdate-slider::before {
-    position: absolute;
-    content: "";
-    height: 16px;
+.wpdate-check-item input[type="checkbox"] {
     width: 16px;
-    left: 3px;
-    bottom: 3px;
-    background-color: #ffffff;
-    border-radius: 50%;
-    transition: transform 0.18s ease;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--wenpai-accent);
+    flex: none;
 }
 
-.wpdate-switch input:checked + .wpdate-slider {
-    background-color: #3858e9;
-}
-
-.wpdate-switch input:checked + .wpdate-slider::before {
-    transform: translateX(18px);
-}
-
-.wpdate-version-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px 14px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
-    border-radius: 6px;
-    margin-bottom: 12px;
-}
-
-.wpdate-meta-key {
-    display: block;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.wpdate-meta-val {
-    display: block;
-    font-size: 13px;
-    color: #111827;
-    word-break: break-all;
-}
-
-.wpdate-sync-actions {
-    display: flex;
+.wpdate-time-range {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--wenpai-space-2-5);
     flex-wrap: wrap;
 }
 
-.wpdate-sync-feedback {
-    font-size: 12px;
-    color: #4b5563;
+.wpdate-time-range input[type="time"] {
+    max-width: 8.5rem;
 }
 
-.wpdate-fold {
-    margin-top: 12px;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.wpdate-fold summary {
-    cursor: pointer;
-    user-select: none;
-}
-
-.wpdate-code-block {
-    margin: 8px 0 0;
-    padding: 12px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
-    border-radius: 6px;
-    font-size: 12px;
-    overflow-x: auto;
-    color: #374151;
-}
-
-.wpdate-actions {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid #e5e5ea;
-}
-
-.wpdate-btn {
-    padding: 7px 16px;
-    font-size: 13px;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 1px solid transparent;
-}
-
-.wpdate-btn-primary {
-    background: #3858e9;
-    color: #ffffff;
-}
-
-.wpdate-btn-primary:hover {
-    background: #2d49c8;
-}
-
-.wpdate-btn-secondary {
-    background: #ffffff;
-    color: #1f2937;
-    border-color: #d1d5db;
-}
-
-.wpdate-btn-secondary:hover {
-    background: #f6f6f8;
-}
-
-.wpdate-section-title {
-    margin: 0 0 4px;
-    font-size: 15px;
-    color: #111827;
-}
-
-.wpdate-section-desc {
-    margin: 0 0 16px;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.wpdate-snippet-card {
-    margin-bottom: 12px;
-}
-
-.wpdate-snippet-label {
-    font-size: 12px;
-    color: #4b5563;
-    margin-bottom: 4px;
-}
-
-.wpdate-snippet-bar {
+.wpdate-sync-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 12px;
-    background: #f6f6f8;
-    border: 1px solid #e5e5ea;
-    border-radius: 6px;
+    gap: var(--wenpai-space-3);
+    flex-wrap: wrap;
 }
 
-.wpdate-snippet-code {
-    background: transparent;
-    padding: 0;
-    font-size: 12px;
-    color: #111827;
+.wpdate-json-pre {
+    margin: 0;
+    padding: var(--wenpai-space-3);
+    background: var(--wenpai-surface-soft);
+    border: 1px solid var(--wenpai-line-soft);
+    border-radius: var(--wenpai-radius-md);
+    font-family: var(--wenpai-font-mono);
+    font-size: var(--wenpai-text-caption);
+    line-height: var(--wenpai-leading-caption);
+    font-weight: var(--wenpai-weight-regular);
+    color: var(--wenpai-ink-2);
+    max-height: 16rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.wpdate-table-wrap {
+    max-width: 100%;
     overflow-x: auto;
-    white-space: nowrap;
 }
 
-.wpdate-copy-btn {
-    padding: 4px 10px;
-    font-size: 12px;
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 4px;
-    color: #374151;
-    cursor: pointer;
-    flex-shrink: 0;
+.wpdate-snippet-list {
+    display: grid;
+    gap: var(--wenpai-space-3);
 }
 
-.wpdate-footer-links {
-    margin-top: 20px;
-    padding-top: 14px;
-    border-top: 1px solid #f0f0f3;
-    display: flex;
-    gap: 8px;
-    font-size: 12px;
-    color: #6b7280;
-}
-
-.wpdate-footer-links a {
-    color: #4b5563;
-    text-decoration: none;
-}
-
-.wpdate-footer-links a:hover {
-    color: #3858e9;
+.wpdate-table-wrap + .wpdate-snippet-list,
+.wenpai-card .tbl + .wpdate-snippet-list,
+.card .tbl + .wpdate-snippet-list {
+    margin-top: var(--wenpai-space-4);
 }
 
 .wpdate-dashboard-note {
     float: right;
-    padding: 5px 10px;
+    padding: var(--wenpai-space-1) var(--wenpai-space-2-5);
     margin: 0;
-    font-size: 12px;
-    line-height: 1.6666;
-    color: #6b7280;
-    font-weight: 400;
-}
-
-@media screen and (max-width: 782px) {
-    .wpdate-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .wpdate-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-
-    .wpdate-version-grid {
-        grid-template-columns: 1fr;
-    }
+    font-size: var(--wenpai-text-caption);
+    line-height: var(--wenpai-leading-caption);
+    font-weight: var(--wenpai-weight-regular);
+    color: var(--wenpai-ink-3);
 }

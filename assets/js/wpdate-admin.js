@@ -6,6 +6,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var cfg = window.wpdateAdmin || {};
+        var sourceLabels = cfg.sourceLabels || {};
         var enableToggle = document.getElementById('wpdate-enable-lunar');
         var subConfig = document.getElementById('wpdate-lunar-subconfig');
         var formatInput = document.getElementById('wpdate-display-format');
@@ -29,10 +30,10 @@
             body.set('nonce', cfg.nonce || '');
             body.set('format', formatInput.value);
 
-            var checks = document.querySelectorAll('input[name^="wplc_display_items["]');
+            var checks = document.querySelectorAll('input[type="checkbox"][name^="wplc_display_items["]');
             checks.forEach(function (box) {
                 var match = box.name.match(/\[([a-z_]+)\]/);
-                if (match) {
+                if (match && match[1] !== '_present') {
                     body.set('display_items[' + match[1] + ']', box.checked ? '1' : '0');
                 }
             });
@@ -56,7 +57,7 @@
 
         if (formatInput) {
             formatInput.addEventListener('input', requestPreview);
-            document.querySelectorAll('input[name^="wplc_display_items["]').forEach(function (box) {
+            document.querySelectorAll('input[type="checkbox"][name^="wplc_display_items["]').forEach(function (box) {
                 box.addEventListener('change', requestPreview);
             });
         }
@@ -85,7 +86,7 @@
                         syncBtn.disabled = false;
                         if (!payload || !payload.success || !payload.data) {
                             if (syncFeedback) {
-                                syncFeedback.textContent = '校验请求未通过，已保留本地内置快照。';
+                                syncFeedback.textContent = '暂时无法完成远端校验，已保留本地内置快照。';
                             }
                             return;
                         }
@@ -94,6 +95,7 @@
                         var relNode = document.getElementById('wpdate-remote-release');
                         var lastNode = document.getElementById('wpdate-last-sync');
                         var srcNode = document.getElementById('wpdate-active-source');
+                        var jsonNode = document.getElementById('wpdate-snapshot-json');
 
                         if (relNode && summary.remote_release) {
                             relNode.textContent = summary.remote_release;
@@ -102,7 +104,11 @@
                             lastNode.textContent = summary.last_status.last_sync_at;
                         }
                         if (srcNode && summary.last_status && summary.last_status.source) {
-                            srcNode.textContent = summary.last_status.source;
+                            var rawSrc = summary.last_status.source;
+                            srcNode.textContent = sourceLabels[rawSrc] || rawSrc;
+                        }
+                        if (jsonNode) {
+                            jsonNode.textContent = JSON.stringify(summary, null, 4);
                         }
                         if (syncFeedback) {
                             syncFeedback.textContent = sync.ok
@@ -113,26 +119,10 @@
                     .catch(function () {
                         syncBtn.disabled = false;
                         if (syncFeedback) {
-                            syncFeedback.textContent = '网络请求异常，当前继续使用本地内置快照。';
+                            syncFeedback.textContent = '暂时无法连接远端网关，当前继续使用本地内置快照。';
                         }
                     });
             });
         }
-
-        document.querySelectorAll('.wpdate-copy-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var text = btn.getAttribute('data-copy') || '';
-                if (!text || !navigator.clipboard) {
-                    return;
-                }
-                navigator.clipboard.writeText(text).then(function () {
-                    var orig = btn.textContent;
-                    btn.textContent = '已复制';
-                    setTimeout(function () {
-                        btn.textContent = orig;
-                    }, 1500);
-                });
-            });
-        });
     });
 })();

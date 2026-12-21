@@ -17,6 +17,7 @@ RUNTIME_ROOTS = (
     "data/",
     "includes/",
     "languages/",
+    "lib/",
 )
 RUNTIME_FILES = {"wpdate.php", "uninstall.php", "readme.txt", "LICENSE"}
 FORBIDDEN_PREFIXES = (
@@ -52,7 +53,13 @@ def tracked_runtime_files() -> list[tuple[str, str]]:
             entries.append((mode, name))
 
     packed = {name for _m, name in entries}
-    for req in ("wpdate.php", "readme.txt", "LICENSE", "includes/class-wpdate-updater.php"):
+    for req in (
+        "wpdate.php",
+        "readme.txt",
+        "LICENSE",
+        "includes/class-wpdate-updater.php",
+        "lib/wenpai-admin-ui/php/load.php",
+    ):
         if req not in packed:
             raise SystemExit(f"candidate zip missing required file: {req}")
     return sorted(entries, key=lambda item: item[1].encode("utf-8"))
