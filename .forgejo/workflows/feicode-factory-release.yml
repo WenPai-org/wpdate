@@ -1,0 +1,22 @@
+# FeiCode Software Factory v2 可复用自动发版工作流（wpdate）
+name: FeiCode Factory Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    uses: WenPai-org/ci-workflows/.forgejo/workflows/reusable-wp-plugin-release.yml@main
+    with:
+      runs_on: php-8.3
+      plugin_slug: wpdate
+      test_command: "bash scripts/gate.sh test"
+      build_command: 'python3 scripts/build-candidate.py --version "${VERSION}" --output-dir "${RELEASE_DIR}" --archive-name "${ZIP_NAME}"'
+      publish_package: true
+    secrets:
+      RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      BRIDGE_WEBHOOK_URL: ${{ secrets.BRIDGE_WEBHOOK_URL }}
+      BRIDGE_WEBHOOK_SECRET: ${{ secrets.BRIDGE_WEBHOOK_SECRET }}
+      MM_WEBHOOK_URL: ${{ secrets.MM_WEBHOOK_URL }}

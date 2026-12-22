@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "slug": "wpdate",
+  "name_zh": "文派日历",
+  "name_en": "WPDate",
+  "tagline_zh": "为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历挂件与国务院法定节假日及调休补班计算服务。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wenpai",
+  "multisite_profile": "M3",
+  "lifecycle": "active",
+  "version": "2.1.1",
+  "requires_wp": "6.2",
+  "tested_wp": "7.2",
+  "requires_php": "7.4",
+  "urls": {
+    "home": "https://wpcy.com/date",
+    "docs": "https://wpcy.com/document",
+    "support": "https://wpcy.com/support"
+  },
+  "affiliated_plugins": [
+    "wp-china-yes",
+    "wpmind",
+    "wpbridge"
+  ],
+  "include_paths": [
+    "wpdate.php",
+    "uninstall.php",
+    "readme.txt",
+    "LICENSE",
+    "assets",
+    "data",
+    "includes",
+    "languages",
+    "lib"
+  ]
+}
