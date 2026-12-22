@@ -221,10 +221,30 @@ assert_true( version_compare( (string) $kit_info['version'], '0.15.0', '>=' ), '
 $plugin_src = (string) file_get_contents( dirname( __DIR__ ) . '/wpdate.php' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Plugin Name:\s*文派日历\s*$/m', $plugin_src ), 'Header sets pure-Chinese Plugin Name: 文派日历 (D-56)' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Description:\s*文派日历（WPDate）：/m', $plugin_src ), 'Header Description starts with 文派日历（WPDate）： (D-56)' );
-assert_true( 1 === preg_match( '/^\s*\*\s*Version:\s*2\.1\.0\s*$/m', $plugin_src ), 'Header keeps Version: 2.1.0' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Version:\s*2\.1\.1\s*$/m', $plugin_src ), 'Header sets Version: 2.1.1' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Requires at least:\s*6\.2\s*$/m', $plugin_src ), 'Header keeps Requires at least: 6.2' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Requires PHP:\s*7\.4\s*$/m', $plugin_src ), 'Header keeps Requires PHP: 7.4' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Author:\s*文派开源\s*$/m', $plugin_src ), 'Header sets Author: 文派开源' );
 assert_true( 1 === preg_match( '/^\s*\*\s*Update URI:\s*https:\/\/updates\.wenpai\.net\s*$/m', $plugin_src ), 'Header keeps Update URI' );
-assert_true( 1 === preg_match( '/^\s*\*\s*Text Domain:\s*wpdate-calendar\s*$/m', $plugin_src ), 'Header keeps Text Domain' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Text Domain:\s*wpdate-calendar\s*$/m', $plugin_src ), 'Header keeps Text Domain: wpdate-calendar' );
+assert_true( 1 === preg_match( '/^\s*\*\s*Domain Path:\s*\/languages\s*$/m', $plugin_src ), 'Header keeps Domain Path: /languages' );
+assert_eq( '2.1.1', WPDATE_VERSION, 'WPDATE_VERSION matches 2.1.1' );
+assert_eq( '2.1.1', WPLC_VERSION, 'WPLC_VERSION matches 2.1.1' );
+assert_true( version_compare( WPDATE_VERSION, '2.1.0', '>' ), 'WPDATE_VERSION is strictly greater than live 2.1.0' );
+
+$readme_src = (string) file_get_contents( dirname( __DIR__ ) . '/readme.txt' );
+assert_true( 1 === preg_match( '/^Stable tag:\s*2\.1\.1\s*$/m', $readme_src ), 'readme.txt Stable tag matches 2.1.1' );
+assert_true( 1 === preg_match( '/^=\s*2\.1\.1\s*=\s*$/m', $readme_src ), 'readme.txt includes 2.1.1 changelog section' );
+
+$pot_path = dirname( __DIR__ ) . '/languages/wpdate-calendar.pot';
+assert_true( is_file( $pot_path ) && filesize( $pot_path ) > 1024, 'languages/wpdate-calendar.pot exists and is non-empty' );
+$pot_src = is_file( $pot_path ) ? (string) file_get_contents( $pot_path ) : '';
+assert_contains( 'Project-Id-Version: 文派日历 2.1.1', $pot_src, 'wpdate-calendar.pot Project-Id-Version matches 文派日历 2.1.1' );
+assert_contains( 'X-Domain: wpdate-calendar', $pot_src, 'wpdate-calendar.pot sets X-Domain: wpdate-calendar' );
+assert_not_contains( 'gapp-', $pot_src, 'wpdate-calendar.pot does not leak worktree slug' );
+$pot_msgid_matches = array();
+preg_match_all( '/^msgid\s+"(.+)"\s*$/m', $pot_src, $pot_msgid_matches );
+assert_true( count( array_unique( $pot_msgid_matches[1] ?? array() ) ) >= 150, 'wpdate-calendar.pot covers >= 150 unique non-empty msgid entries' );
 
 $admin = WPDate_Lunar_Calendar::get_instance()->get_admin();
 $admin->register_settings();
@@ -325,7 +345,7 @@ foreach ( WPDate_Admin::TABS as $t ) {
     $tab_html[ $t ] = $html;
     assert_contains( 'wenpai-app wenpai-app--bare-icons', $html, "Tab {$t} uses row_icon_style=bare" );
     assert_contains( 'data-wenpai-product="wpdate"', $html, "Tab {$t} sets data-wenpai-product=wpdate" );
-    assert_contains( '<span>WPDate 2.1.0</span>', $html, "Tab {$t} renders minimalist footer WPDate 2.1.0" );
+    assert_contains( '<span>WPDate 2.1.1</span>', $html, "Tab {$t} renders minimalist footer WPDate 2.1.1" );
     assert_contains( '使用文档', $html, "Tab {$t} renders single footer link 使用文档" );
     assert_not_contains( 'form-table', $html, "Tab {$t} has 0 form-table" );
     assert_eq( 0, preg_match( '/\sstyle\s*=/i', $html ), "Tab {$t} has 0 inline style=" );
@@ -383,7 +403,7 @@ $diag_entries = apply_filters( 'wenpai_site_diagnostics', array() );
 assert_true( isset( $diag_entries['wpdate'] ), 'wenpai_site_diagnostics registers wpdate' );
 assert_eq( 'wpdate', $diag_entries['wpdate']['slug'], 'Diagnostics slug is wpdate' );
 assert_eq( 'WPDate', $diag_entries['wpdate']['plugin_name'], 'Diagnostics plugin_name is WPDate' );
-assert_eq( '2.1.0', $diag_entries['wpdate']['version'], 'Diagnostics version is 2.1.0' );
+assert_eq( '2.1.1', $diag_entries['wpdate']['version'], 'Diagnostics version is 2.1.1' );
 assert_contains( '2026 / 2027', $diag_entries['wpdate']['summary'], 'Diagnostics summary includes bundled years' );
 
 $alias_entries = apply_filters( 'wenpai_admin_ui_site_diagnostics', array() );

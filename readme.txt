@@ -3,7 +3,7 @@ Contributors: wenpai, wpcy
 Tags: calendar, lunar, holidays, solar-terms, workdays
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -34,6 +34,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 3. 在古腾堡编辑器搜索「文派日历」或在「外观 → 小工具」中添加日历卡片、迷你月历或假期提示横幅。
 
 == Changelog ==
+
+= 2.1.1 =
+* 新增：补齐完整 `languages/wpdate-calendar.pot` 多语言翻译模板，覆盖后台配置页、前台日历挂件与状态诊断文案。
+* 优化：同步插件头部元数据、版本常量与候选发行包校验规则至 2.1.1，支持从 `updates.wenpai.net` 平滑升级。
 
 = 2.1.0 =
 * 新增：三大前台双栖组件（今日日历卡片、紧凑迷你月历、假期倒计时与店铺营业提示横幅），同时支持古腾堡区块、经典小工具与短代码。

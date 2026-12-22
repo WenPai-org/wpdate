@@ -440,7 +440,7 @@ assert_true( false !== strpos( $banner_on, '2026-02-24' ), 'Active holiday banne
 // 6e. WPDate_Updater (`updates.wenpai.net` cloud bridge + HTTPS enforcement + local fallback).
 $updater = new WPDate_Updater(
     'wpdate/wpdate.php',
-    '2.1.0',
+    '2.1.1',
     static function ( string $url ): ?array {
         if ( false !== strpos( $url, 'update-check' ) ) {
             return array(
@@ -469,7 +469,7 @@ assert_eq( false, isset( $upd_res->icons['svg'] ), 'WPDate_Updater strips broken
 
 $insecure_updater = new WPDate_Updater(
     'wpdate/wpdate.php',
-    '2.1.0',
+    '2.1.1',
     static function (): array {
         return array(
             'plugins' => array(

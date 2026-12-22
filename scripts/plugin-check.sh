@@ -6,7 +6,7 @@
 #   trademarked_term        : "wp" prefix in established WPDate / wpdate brand
 #
 # Usage:
-#   bash scripts/plugin-check.sh [--path=<WP根>] [--zip=dist/wpdate-2.1.0.zip]
+#   bash scripts/plugin-check.sh [--path=<WP根>] [--zip=dist/wpdate-2.1.1.zip]
 #   WPDATE_SKIP_ZIP=1 bash scripts/plugin-check.sh --path=<WP根>
 set -euo pipefail
 

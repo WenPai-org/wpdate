@@ -73,6 +73,7 @@ def tracked_runtime_files() -> list[tuple[str, str]]:
         "uninstall.php",
         "readme.txt",
         "LICENSE",
+        "languages/wpdate-calendar.pot",
         "includes/class-wpdate-updater.php",
         "lib/wenpai-admin-ui/php/load.php",
     ):
