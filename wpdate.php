@@ -48,6 +48,9 @@ if ( ! defined( 'WPLC_PLUGIN_URL' ) ) {
 if ( is_readable( WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php' ) ) {
     require_once WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/php/load.php';
 }
+if ( is_readable( WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/core/load.php' ) ) {
+    require_once WPDATE_PLUGIN_DIR . 'lib/wenpai-admin-ui/core/load.php';
+}
 
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-i18n.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-overrides.php';
@@ -63,12 +66,16 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-wp-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-suite.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-updater.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-abilities.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
 
 WPDate_Suite::init();
+WPDate_Abilities::init();
 
-if ( function_exists( 'plugin_basename' ) ) {
+if ( function_exists( 'add_action' ) ) {
+    add_action( 'plugins_loaded', array( 'WPDate_Updater', 'boot' ), 20 );
+} elseif ( function_exists( 'plugin_basename' ) ) {
     new WPDate_Updater( plugin_basename( __FILE__ ), WPDATE_VERSION );
 }
 

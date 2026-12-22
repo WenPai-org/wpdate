@@ -2,10 +2,9 @@
 /**
  * WPDate Self-Hosted Plugin Updater (`updates.wenpai.net` Cloud Bridge).
  *
- * Uses WordPress 5.8+ `Update URI: https://updates.wenpai.net` filter mechanism,
- * enforces HTTPS package URLs, caches metadata briefly, overlays local header
- * fields when bridge metadata lags, and yields automatically when `wp-china-yes`
- * centralized updates are active (`wenpai_updater_override`).
+ * Thin adapter delegating runtime update checks, plugin modal details, and
+ * package integrity verification to `\WenPai\PluginCore\Updater\UpdaterClient`
+ * while preserving the `WPDate_Updater` class signature and offline test stubs.
  *
  * @package WPDate
  */
@@ -20,9 +19,12 @@ if ( class_exists( 'WPDate_Updater' ) ) {
 
 class WPDate_Updater {
 
-    const VERSION         = '1.2.0';
+    const VERSION         = '1.3.0';
     const API_URL         = 'https://updates.wenpai.net/api/v1';
     const PLUGIN_HOME_URL = 'https://wpcy.com/date';
+
+    /** @var self|null */
+    private static $instance = null;
 
     /** @var string */
     private $plugin_file;
@@ -36,6 +38,37 @@ class WPDate_Updater {
     /** @var callable|null */
     private $http_client;
 
+    /** @var \WenPai\PluginCore\Updater\UpdaterClient|null */
+    private $client = null;
+
+    /** @var bool */
+    private $hooks_registered = false;
+
+    /**
+     * Boot singleton updater on `plugins_loaded@20` (after PluginCore and WPCY hooks).
+     *
+     * @return self
+     */
+    public static function boot(): self {
+        if ( null === self::$instance ) {
+            $basename = function_exists( 'plugin_basename' ) && defined( 'WPDATE_PLUGIN_FILE' )
+                ? plugin_basename( WPDATE_PLUGIN_FILE )
+                : 'wpdate/wpdate.php';
+            $version  = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.0';
+            self::$instance = new self( $basename, $version );
+        }
+        return self::$instance;
+    }
+
+    /**
+     * Return booted singleton instance if initialized.
+     *
+     * @return self|null
+     */
+    public static function instance(): ?self {
+        return self::$instance;
+    }
+
     public function __construct( string $plugin_file, string $version, ?callable $http_client = null ) {
         $this->plugin_file = $plugin_file;
         $this->slug        = dirname( $plugin_file );
@@ -45,44 +78,73 @@ class WPDate_Updater {
         $this->version     = $version;
         $this->http_client = $http_client;
 
-        $is_overridden = false;
-        if ( function_exists( 'apply_filters' ) ) {
-            $is_overridden = (bool) apply_filters( 'wpdate_updater_override', false, $this->slug );
-            if ( ! $is_overridden ) {
-                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-                $is_overridden = (bool) apply_filters( 'wenpai_updater_override', false, $this->slug );
-            }
-        }
+        $this->ensure_core_loaded();
+        $this->client = $this->build_core_client();
 
-        if ( ! $is_overridden ) {
+        if ( ! $this->is_overridden() ) {
             $this->register_hooks();
         }
     }
 
+    /**
+     * Return underlying PluginCore UpdaterClient when booted.
+     *
+     * @return \WenPai\PluginCore\Updater\UpdaterClient|null
+     */
+    public function get_client(): ?\WenPai\PluginCore\Updater\UpdaterClient {
+        return $this->client;
+    }
+
+    /**
+     * Whether standalone update hooks were registered by this instance.
+     *
+     * @return bool
+     */
+    public function is_registered(): bool {
+        return $this->hooks_registered;
+    }
+
     public function register_hooks(): void {
-        if ( ! function_exists( 'add_filter' ) ) {
+        if ( $this->hooks_registered || ! function_exists( 'add_filter' ) ) {
             return;
         }
         add_filter( 'update_plugins_updates.wenpai.net', array( $this, 'check_update' ), 10, 4 );
         add_filter( 'plugins_api', array( $this, 'plugin_info' ), 20, 3 );
+
+        if ( null !== $this->client ) {
+            $guard = $this->client->get_integrity_guard();
+            add_filter( 'upgrader_pre_download', array( $guard, 'enforce_pre_download' ), 1, 4 );
+            add_filter( 'upgrader_pre_download', array( $guard, 'verify_final_download' ), PHP_INT_MAX, 4 );
+            if ( function_exists( 'add_action' ) ) {
+                add_action( 'upgrader_process_complete', array( $this->client, 'on_upgrader_complete' ), 10, 2 );
+            }
+        }
+
+        $this->hooks_registered = true;
     }
 
     /**
      * Handle `update_plugins_updates.wenpai.net` filter.
      *
-     * @param object|array|false $update      Existing update payload.
+     * @param object|array|false  $update      Existing update payload.
      * @param array<string,mixed> $plugin_data Parsed plugin header.
-     * @param string             $plugin_file Plugin basename.
-     * @param array<int,string>  $locales     Active locales.
+     * @param string              $plugin_file Plugin basename.
+     * @param array<int,string>   $locales     Active locales.
      * @return object|array|false
      */
     public function check_update( $update, array $plugin_data, string $plugin_file, array $locales = array() ) {
-        unset( $plugin_data, $locales );
-        if ( $plugin_file !== $this->plugin_file ) {
+        if ( $plugin_file !== $this->plugin_file || is_array( $update ) || is_object( $update ) ) {
             return $update;
         }
 
-        $response = $this->api_request(
+        if ( null !== $this->client && null === $this->http_client ) {
+            if ( ! isset( $plugin_data['Version'] ) ) {
+                $plugin_data['Version'] = $this->version;
+            }
+            return $this->client->check_update( $update, $plugin_data, $plugin_file, $locales );
+        }
+
+        $response = $this->legacy_api_request(
             'update-check',
             array(
                 'plugins' => array(
@@ -125,9 +187,10 @@ class WPDate_Updater {
     }
 
     /**
-     * Normalize icons (strip broken SVG entry if present) & enforce canonical product URL.
+     * Normalize icons (strip broken SVG entry if present) and enforce canonical product URL.
      *
      * @param array<string, string> $icons Icon map.
+     * @param string                $url   Candidate homepage URL.
      * @return array{icons: array<string, string>, url: string}
      */
     public static function normalize_update_assets( array $icons, string $url = '' ): array {
@@ -153,8 +216,15 @@ class WPDate_Updater {
         if ( 'plugin_information' !== $action || ! isset( $args->slug ) || $args->slug !== $this->slug ) {
             return $result;
         }
+        if ( is_object( $result ) || is_array( $result ) ) {
+            return $result;
+        }
 
-        $response = $this->api_request( 'plugins/' . $this->slug . '/info' );
+        if ( null !== $this->client && null === $this->http_client ) {
+            return $this->client->plugin_info( $result, $action, $args );
+        }
+
+        $response = $this->legacy_api_request( 'plugins/' . $this->slug . '/info' );
         $info     = new stdClass();
 
         if ( is_array( $response ) && ! empty( $response['name'] ) ) {
@@ -165,75 +235,88 @@ class WPDate_Updater {
             $info->name          = (string) $response['name'];
             $info->slug          = $this->slug;
             $info->version       = (string) ( $response['version'] ?? $this->version );
-            $info->author        = (string) ( $response['author'] ?? 'WPCY.COM' );
+            $info->author        = (string) ( $response['author'] ?? '文派开源' );
             $info->homepage      = $media['url'];
-            $info->download_link = isset( $response['download_link'] ) && 0 === strpos( (string) $response['download_link'], 'https://' )
-                ? (string) $response['download_link']
-                : '';
             $info->requires      = (string) ( $response['requires'] ?? '6.2' );
             $info->tested        = (string) ( $response['tested'] ?? '6.9' );
             $info->requires_php  = (string) ( $response['requires_php'] ?? '7.4' );
+            $info->download_link = (string) ( $response['download_link'] ?? '' );
             $info->icons         = $media['icons'];
-            $info->banners       = isset( $response['banners'] ) && is_array( $response['banners'] ) ? $response['banners'] : array();
-            $info->sections      = isset( $response['sections'] ) && is_array( $response['sections'] )
-                ? array_map( array( $this, 'sanitize_section_text' ), $response['sections'] )
-                : array();
-            $info->external      = true;
+            $info->sections      = array();
+            if ( isset( $response['sections'] ) && is_array( $response['sections'] ) ) {
+                foreach ( $response['sections'] as $key => $value ) {
+                    $info->sections[ (string) $key ] = $this->sanitize_section_text( $value );
+                }
+            }
+            $info->external = true;
             return $info;
         }
 
-        $info->name         = '文派日历（WPDate）';
+        $info->name         = '文派日历';
         $info->slug         = $this->slug;
         $info->version      = $this->version;
-        $info->author       = 'WPCY.COM';
+        $info->author       = '文派开源';
         $info->homepage     = self::PLUGIN_HOME_URL;
         $info->requires     = '6.2';
         $info->tested       = '6.9';
         $info->requires_php = '7.4';
         $info->sections     = array(
-            'description' => '文派日历（WPDate）为 WordPress 提供精准中国农历、二十四节气、相对时间美化、前台日历小工具与国务院法定节假日及调休补班计算服务。',
+            'description' => '文派日历（WPDate）：为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历小工具与国务院法定节假日及调休补班计算服务。',
         );
         $info->external     = true;
         return $info;
     }
 
+    private function ensure_core_loaded(): void {
+        if ( class_exists( '\WenPai\PluginCore\Updater\UpdaterClient' ) ) {
+            return;
+        }
+        $core_loader = dirname( __DIR__ ) . '/lib/wenpai-admin-ui/core/load.php';
+        if ( is_readable( $core_loader ) ) {
+            require_once $core_loader;
+        }
+    }
+
+    private function build_core_client(): ?\WenPai\PluginCore\Updater\UpdaterClient {
+        if ( ! class_exists( '\WenPai\PluginCore\Updater\UpdaterClient' ) ) {
+            return null;
+        }
+        $options = array(
+            'slug'            => $this->slug,
+            'home_url'        => self::PLUGIN_HOME_URL,
+            'api_url'         => self::API_URL,
+            'override_filter' => 'wpdate_updater_override',
+        );
+        if ( defined( 'WPDATE_PLUGIN_DIR' ) ) {
+            $options['plugins_root'] = dirname( rtrim( (string) WPDATE_PLUGIN_DIR, '/\\' ) );
+        }
+        return new \WenPai\PluginCore\Updater\UpdaterClient( $this->plugin_file, $this->version, $options );
+    }
+
+    private function is_overridden(): bool {
+        if ( ! function_exists( 'apply_filters' ) ) {
+            return false;
+        }
+        if ( (bool) apply_filters( 'wpdate_updater_override', false, $this->slug, $this->plugin_file ) ) {
+            return true;
+        }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai updater takeover hook.
+        return (bool) apply_filters( 'wenpai_updater_override', false, $this->slug, $this->plugin_file );
+    }
+
     /**
-     * @param array<string, mixed>|null $body
+     * Legacy test-stub transport path used only when a test injects $http_client.
+     *
+     * @param array<string, mixed>|null $body Optional POST payload.
      * @return array<string, mixed>|null
      */
-    private function api_request( string $endpoint, ?array $body = null ): ?array {
+    private function legacy_api_request( string $endpoint, ?array $body = null ): ?array {
+        if ( null === $this->http_client ) {
+            return null;
+        }
         $url = self::API_URL . '/' . ltrim( $endpoint, '/' );
-
-        if ( null !== $this->http_client ) {
-            $res = call_user_func( $this->http_client, $url, $body );
-            return is_array( $res ) ? $res : null;
-        }
-
-        if ( ! function_exists( 'wp_remote_get' ) || ! function_exists( 'wp_remote_post' ) ) {
-            return null;
-        }
-
-        $args = array(
-            'timeout' => 8,
-            'headers' => array( 'Accept' => 'application/json' ),
-        );
-
-        if ( null !== $body ) {
-            $args['headers']['Content-Type'] = 'application/json';
-            $args['body']                    = function_exists( 'wp_json_encode' ) ? wp_json_encode( $body ) : json_encode( $body );
-            $response                        = wp_remote_post( $url, $args );
-        } else {
-            $response = wp_remote_get( $url, $args );
-        }
-
-        if ( function_exists( 'is_wp_error' ) && is_wp_error( $response ) ) {
-            return null;
-        }
-        if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-            return null;
-        }
-        $decoded = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-        return is_array( $decoded ) ? $decoded : null;
+        $res = call_user_func( $this->http_client, $url, $body );
+        return is_array( $res ) ? $res : null;
     }
 
     private function sanitize_section_text( $text ): string {
