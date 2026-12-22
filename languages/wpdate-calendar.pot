@@ -1,0 +1,848 @@
+# Copyright (C) 2026 文派开源
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: 文派日历 2.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpdate\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-22T06:48:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wpdate-calendar\n"
+
+#. Plugin Name of the plugin
+#: wpdate.php
+#: includes/class-wpdate-abilities.php:46
+#: includes/class-wpdate-admin.php:80
+msgid "文派日历"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wpdate.php
+msgid "https://wpcy.com/date"
+msgstr ""
+
+#. Description of the plugin
+#: wpdate.php
+msgid "文派日历（WPDate）：为 WordPress 提供中国农历、二十四节气、相对时间美化、前台日历挂件与国务院法定节假日及调休补班计算服务。"
+msgstr ""
+
+#. Author of the plugin
+#: wpdate.php
+msgid "文派开源"
+msgstr ""
+
+#. Author URI of the plugin
+#: wpdate.php
+msgid "https://wpcy.com"
+msgstr ""
+
+#: includes/class-wpdate-abilities.php:47
+msgid "文派日历农历、节假日同步与运行状态只读诊断工具。"
+msgstr ""
+
+#: includes/class-wpdate-abilities.php:65
+msgid "文派日历状态诊断"
+msgstr ""
+
+#: includes/views/admin-shell.php:62
+#: includes/views/tab-overview.php:95
+msgid "概览"
+msgstr ""
+
+#: includes/views/admin-shell.php:68
+#: includes/views/tab-display.php:19
+#: includes/views/tab-overview.php:177
+msgid "显示与历法"
+msgstr ""
+
+#: includes/views/admin-shell.php:74
+#: includes/views/tab-gateway.php:38
+#: includes/views/tab-overview.php:182
+msgid "节假日与网关"
+msgstr ""
+
+#: includes/views/admin-shell.php:80
+#: includes/views/tab-developer.php:13
+msgid "挂件与接口"
+msgstr ""
+
+#: includes/views/admin-shell.php:86
+msgid "帮助"
+msgstr ""
+
+#: includes/views/admin-shell.php:88
+#: includes/views/admin-shell.php:124
+msgid "（在新标签页打开）"
+msgstr ""
+
+#: includes/views/admin-shell.php:93
+msgid "反馈"
+msgstr ""
+
+#: includes/views/admin-shell.php:103
+msgid "设置已保存。"
+msgstr ""
+
+#: includes/views/admin-shell.php:122
+#: includes/views/tab-help.php:39
+msgid "使用文档"
+msgstr ""
+
+#: includes/views/tab-developer.php:19
+msgid "前台小工具、区块与短代码"
+msgstr ""
+
+#: includes/views/tab-developer.php:21
+msgid "支持在区块编辑器搜索「文派日历」插入原生区块，或在传统侧栏小工具与正文中粘贴短代码。"
+msgstr ""
+
+#: includes/views/tab-developer.php:29
+msgid "今日日历卡片（可选开启现代宜忌）"
+msgstr ""
+
+#: includes/views/tab-developer.php:35
+msgid "紧凑迷你月历（客户端无刷新翻月）"
+msgstr ""
+
+#: includes/views/tab-developer.php:41
+msgid "假期倒计时与店铺营业提示条"
+msgstr ""
+
+#: includes/views/tab-developer.php:52
+msgid "行内短代码与属性参数说明"
+msgstr ""
+
+#: includes/views/tab-developer.php:57
+msgid "行内短代码清单"
+msgstr ""
+
+#: includes/views/tab-developer.php:59
+msgid "短代码"
+msgstr ""
+
+#: includes/views/tab-developer.php:60
+msgid "常用参数"
+msgstr ""
+
+#: includes/views/tab-developer.php:61
+msgid "输出内容"
+msgstr ""
+
+#: includes/views/tab-developer.php:67
+msgid "按模板输出指定日期的农历、节气与节日文本"
+msgstr ""
+
+#: includes/views/tab-developer.php:72
+msgid "输出单行公农历、节气与休班状态徽章"
+msgstr ""
+
+#: includes/views/tab-developer.php:77
+msgid "输出指定日期的工作日、休假或补班状态胶囊"
+msgstr ""
+
+#: includes/views/tab-developer.php:82
+msgid "将时间戳或日期转换为中文相对时间"
+msgstr ""
+
+#: includes/views/tab-developer.php:92
+msgid "站内只读接口（wpdate/v1）"
+msgstr ""
+
+#: includes/views/tab-developer.php:94
+msgid "无需鉴权的公开只读接口，供主题前端、多站点子站与业务工单系统查询历法及工作日。"
+msgstr ""
+
+#: includes/views/tab-developer.php:101
+msgid "wpdate/v1 接口端点清单"
+msgstr ""
+
+#: includes/views/tab-developer.php:103
+msgid "端点路径"
+msgstr ""
+
+#: includes/views/tab-developer.php:104
+msgid "查询参数"
+msgstr ""
+
+#: includes/views/tab-developer.php:105
+msgid "用途说明"
+msgstr ""
+
+#: includes/views/tab-developer.php:111
+msgid "查询单日公历、农历、节气、节日与法定休班"
+msgstr ""
+
+#: includes/views/tab-developer.php:116
+msgid "统计区间工作日数，或跨假期推算目标工作时间"
+msgstr ""
+
+#: includes/views/tab-developer.php:121
+msgid "快速校验指定日期是否为工作日、休假或补班"
+msgstr ""
+
+#: includes/views/tab-developer.php:126
+msgid "向前或向后推算第 N 个法定工作日"
+msgstr ""
+
+#: includes/views/tab-developer.php:131
+msgid "读取整年国务院法定放假与周末调休日程表"
+msgstr ""
+
+#: includes/views/tab-developer.php:136
+msgid "读取指定月份逐日公农历、节气与休班网格"
+msgstr ""
+
+#: includes/views/tab-developer.php:147
+msgid "单日公农历与休班查询示例"
+msgstr ""
+
+#: includes/views/tab-developer.php:153
+msgid "跨节假日工作时长推算示例"
+msgstr ""
+
+#: includes/views/tab-developer.php:166
+msgid "PHP 辅助函数速查"
+msgstr ""
+
+#: includes/views/tab-developer.php:171
+msgid "全局 PHP 函数速查"
+msgstr ""
+
+#: includes/views/tab-developer.php:173
+msgid "函数签名"
+msgstr ""
+
+#: includes/views/tab-developer.php:174
+msgid "返回值与用途"
+msgstr ""
+
+#: includes/views/tab-developer.php:179
+msgid "返回指定日期完整公历、农历、节气与法定休班数组"
+msgstr ""
+
+#: includes/views/tab-developer.php:183
+msgid "判断是否为工作日（自动计入周末调休补班与站点特例）"
+msgstr ""
+
+#: includes/views/tab-developer.php:187
+msgid "判断是否为法定节假日或站点自定义休假日"
+msgstr ""
+
+#: includes/views/tab-developer.php:191
+msgid "推算指定日期之后（或负数之前）的第 N 个工作日"
+msgstr ""
+
+#: includes/views/tab-developer.php:195
+msgid "计算闭区间内的实际工作日总数"
+msgstr ""
+
+#: includes/views/tab-developer.php:199
+msgid "按工作时段跳过周末与法定假期推算目标时间"
+msgstr ""
+
+#: includes/views/tab-developer.php:203
+msgid "计算两个时间点之间的有效工作小时数"
+msgstr ""
+
+#: includes/views/tab-developer.php:211
+msgid "复制调用示例"
+msgstr ""
+
+#: includes/views/tab-developer.php:216
+msgid "全部全局函数默认使用 Asia/Shanghai 时区，传入无效日期时返回 null 或 false。"
+msgstr ""
+
+#: includes/views/tab-developer.php:222
+msgid "公共日历网关规范地址参考"
+msgstr ""
+
+#: includes/views/tab-developer.php:227
+msgid "公共日历网关地址"
+msgstr ""
+
+#: includes/views/tab-developer.php:229
+msgid "资源名称"
+msgstr ""
+
+#: includes/views/tab-developer.php:230
+msgid "公开地址"
+msgstr ""
+
+#: includes/views/tab-developer.php:234
+msgid "滚动年度国务院调休数据"
+msgstr ""
+
+#: includes/views/tab-developer.php:238
+msgid "月度全量历法与现代宜忌数据"
+msgstr ""
+
+#: includes/views/tab-developer.php:242
+msgid "OpenAPI 3.1 接口描述文件"
+msgstr ""
+
+#: includes/views/tab-display.php:28
+#: includes/views/tab-display.php:36
+#: includes/views/tab-overview.php:201
+msgid "文章日期增强"
+msgstr ""
+
+#: includes/views/tab-display.php:30
+msgid "控制前台文章与页面发布日期的农历、节气与相对时间展示。"
+msgstr ""
+
+#: includes/views/tab-display.php:37
+#: includes/views/tab-overview.php:202
+msgid "在前台文章日期旁展示农历、节气或休班标识，自动跳过订阅源、只读接口与机器时间属性。"
+msgstr ""
+
+#: includes/views/tab-display.php:56
+#: includes/views/tab-overview.php:213
+msgid "相对时间美化"
+msgstr ""
+
+#: includes/views/tab-display.php:57
+msgid "近期发布时间自动显示为「3 分钟前」「昨天」，超过 30 天自动恢复标准公历日期。"
+msgstr ""
+
+#: includes/views/tab-display.php:75
+msgid "显示模板"
+msgstr ""
+
+#: includes/views/tab-display.php:76
+#, php-format
+msgid "支持模板变量：%date%、%relative%、%lunar%、%lunar_year%、%lunar_month%、%lunar_day%、%zodiac%、%solar_term%、%festival%、%holiday_badge%。"
+msgstr ""
+
+#: includes/views/tab-display.php:83
+msgid "实时预览"
+msgstr ""
+
+#: includes/views/tab-display.php:93
+msgid "参与组合的元素"
+msgstr ""
+
+#: includes/views/tab-display.php:94
+msgid "选择在 %lunar% 与节庆变量中参与拼接的农历及节气字段。"
+msgstr ""
+
+#: includes/views/tab-display.php:101
+msgid "干支纪年"
+msgstr ""
+
+#: includes/views/tab-display.php:102
+msgid "农历月份（含闰月）"
+msgstr ""
+
+#: includes/views/tab-display.php:103
+msgid "农历初几"
+msgstr ""
+
+#: includes/views/tab-display.php:104
+msgid "生肖属相"
+msgstr ""
+
+#: includes/views/tab-display.php:105
+msgid "传统农历节日"
+msgstr ""
+
+#: includes/views/tab-display.php:106
+msgid "公历纪念节日"
+msgstr ""
+
+#: includes/views/tab-display.php:107
+msgid "二十四节气"
+msgstr ""
+
+#: includes/views/tab-display.php:117
+msgid "全部取消勾选时，组合变量不输出农历与节庆文字。"
+msgstr ""
+
+#: includes/views/tab-display.php:126
+msgid "字形与后台提示"
+msgstr ""
+
+#: includes/views/tab-display.php:133
+msgid "历法文字简繁字形"
+msgstr ""
+
+#: includes/views/tab-display.php:134
+msgid "默认跟随 WordPress 站点语言环境自动切换简体中文与港澳台繁体历法专名（如惊蛰 / 驚蟄、谷雨 / 穀雨）。"
+msgstr ""
+
+#: includes/views/tab-display.php:138
+msgid "跟随站点语言自动适配"
+msgstr ""
+
+#: includes/views/tab-display.php:139
+msgid "固定使用简体中文"
+msgstr ""
+
+#: includes/views/tab-display.php:140
+msgid "固定使用繁体中文"
+msgstr ""
+
+#: includes/views/tab-display.php:147
+msgid "仪表盘今日农历提示"
+msgstr ""
+
+#: includes/views/tab-display.php:148
+msgid "在后台仪表盘首页顶部安静显示当日农历、节气与法定休班状态。"
+msgstr ""
+
+#: includes/views/tab-display.php:169
+#: includes/views/tab-gateway.php:135
+msgid "保存设置"
+msgstr ""
+
+#: includes/views/tab-gateway.php:25
+msgid "尚未同步，当前使用本地快照"
+msgstr ""
+
+#: includes/views/tab-gateway.php:28
+msgid "尚未触发远端校验"
+msgstr ""
+
+#: includes/views/tab-gateway.php:48
+msgid "休班规则与网关线路"
+msgstr ""
+
+#: includes/views/tab-gateway.php:50
+msgid "管理法定休班地域标准、公共日历网关线路、工作时段与站点特例日期。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:56
+#: includes/views/tab-overview.php:225
+msgid "法定休班地域模式"
+msgstr ""
+
+#: includes/views/tab-gateway.php:57
+msgid "面向港澳台或海外华语访客的站点可选择纯农历模式，隐藏中国大陆周末调休补班角标。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:61
+msgid "中国大陆国务院法定节假日与调休补班"
+msgstr ""
+
+#: includes/views/tab-gateway.php:62
+msgid "纯农历与二十四节气模式"
+msgstr ""
+
+#: includes/views/tab-gateway.php:69
+msgid "公共日历网关线路"
+msgstr ""
+
+#: includes/views/tab-gateway.php:70
+msgid "用于同步年度法定节假日与按需加载月度黄历数据；自动模式优先连接国内 api.wpcy.com，失败时切换海外 api.wpcy.net，断网时自动回退本地快照。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:74
+#: includes/views/tab-overview.php:84
+msgid "自动主备切换"
+msgstr ""
+
+#: includes/views/tab-gateway.php:75
+msgid "国内主网关（https://api.wpcy.com/date/v1）"
+msgstr ""
+
+#: includes/views/tab-gateway.php:76
+msgid "海外镜像优先（https://api.wpcy.net/date/v1）"
+msgstr ""
+
+#: includes/views/tab-gateway.php:77
+msgid "仅使用海外镜像（https://api.wpcy.net/date/v1）"
+msgstr ""
+
+#: includes/views/tab-gateway.php:84
+msgid "默认每日工作时段"
+msgstr ""
+
+#: includes/views/tab-gateway.php:85
+msgid "供 wpdate_add_work_hours() 与只读工作时长推算接口使用，按北京时间（Asia/Shanghai）计算。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:89
+msgid "开始时间"
+msgstr ""
+
+#: includes/views/tab-gateway.php:90
+msgid "至"
+msgstr ""
+
+#: includes/views/tab-gateway.php:91
+msgid "结束时间"
+msgstr ""
+
+#: includes/views/tab-gateway.php:99
+msgid "WooCommerce 商品页假期物流提示"
+msgstr ""
+
+#: includes/views/tab-gateway.php:100
+msgid "节前 3 天及法定休假期间在商品购买按钮上方自动显示停发与恢复发货日期提示。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:121
+msgid "自定义特例规则"
+msgstr ""
+
+#: includes/views/tab-gateway.php:122
+msgid "每行一条，格式为「日期或区间 | 名称 | 休或班」，例如：2027-02-02..2027-02-04 | 春节物流提前停发 | 休。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:126
+msgid "特例优先于法定休班表，将改变全站工作日结果。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:150
+msgid "数据版本与手动校验"
+msgstr ""
+
+#: includes/views/tab-gateway.php:152
+msgid "对比本地内置快照与远端公共网关发布版本，校验 SHA-256 摘要与国务院来源字段。"
+msgstr ""
+
+#: includes/views/tab-gateway.php:161
+msgid "本地内置年份"
+msgstr ""
+
+#: includes/views/tab-gateway.php:162
+msgid "无"
+msgstr ""
+
+#: includes/views/tab-gateway.php:165
+msgid "远端日历版本"
+msgstr ""
+
+#: includes/views/tab-gateway.php:169
+msgid "最近校验时间"
+msgstr ""
+
+#: includes/views/tab-gateway.php:173
+#: includes/views/tab-help.php:153
+msgid "当前生效数据源"
+msgstr ""
+
+#: includes/views/tab-gateway.php:182
+msgid "立即刷新并校验远端日历"
+msgstr ""
+
+#: includes/views/tab-gateway.php:191
+msgid "本地快照校验摘要"
+msgstr ""
+
+#: includes/views/tab-gateway.php:199
+msgid "复制快照摘要"
+msgstr ""
+
+#: includes/views/tab-gateway.php:204
+msgid "包含本地内置年份的 SHA-256 摘要前缀与当前同步记录。"
+msgstr ""
+
+#: includes/views/tab-help.php:26
+msgid "帮助与支持"
+msgstr ""
+
+#: includes/views/tab-help.php:31
+msgid "挂件与接口速查"
+msgstr ""
+
+#: includes/views/tab-help.php:32
+msgid "查看前台区块、短代码、只读接口与全局函数"
+msgstr ""
+
+#: includes/views/tab-help.php:40
+msgid "了解显示模板变量、法定休班规则与主题接入指南"
+msgstr ""
+
+#: includes/views/tab-help.php:49
+msgid "问题反馈"
+msgstr ""
+
+#: includes/views/tab-help.php:50
+msgid "提交节假日数据核对、主题兼容或功能建议"
+msgstr ""
+
+#: includes/views/tab-help.php:59
+msgid "日期显示与历法模板"
+msgstr ""
+
+#: includes/views/tab-help.php:64
+msgid "开启文章日期增强会影响搜索引擎收录吗？"
+msgstr ""
+
+#: includes/views/tab-help.php:65
+msgid "不会。插件仅增强前台可见日期文本，自动跳过订阅源、只读接口以及 HTML time 标签中的机器可读时间属性。"
+msgstr ""
+
+#: includes/views/tab-help.php:68
+msgid "如何在文章日期中自由组合农历、节气与休班角标？"
+msgstr ""
+
+#: includes/views/tab-help.php:69
+#, php-format
+msgid "在「显示与历法」页编辑显示模板，可自由组合 %date%、%lunar%、%solar_term%、%festival% 与 %holiday_badge% 等模板变量，下方实时预览会同步展示当日渲染效果。"
+msgstr ""
+
+#: includes/views/tab-help.php:72
+msgid "港澳台与海外繁体站点如何适配历法专名用字？"
+msgstr ""
+
+#: includes/views/tab-help.php:73
+msgid "将「历法文字简繁字形」保持为「跟随站点语言自动适配」或设为「固定使用繁体中文」，月份与二十四节气会自动切换为農曆、驚蟄、穀雨等正体字形。"
+msgstr ""
+
+#: includes/views/tab-help.php:78
+msgid "法定节假日与离线运行"
+msgstr ""
+
+#: includes/views/tab-help.php:83
+msgid "服务器处于内网或断网环境时还能计算工作日吗？"
+msgstr ""
+
+#: includes/views/tab-help.php:84
+msgid "可以。1900 至 2100 年公农历换算与二十四节气均在本地离线计算，插件同时内置年度国务院法定节假日快照，公共网关不可达时自动使用本地快照。"
+msgstr ""
+
+#: includes/views/tab-help.php:87
+msgid "非中国大陆业务站点如何隐藏周末调休补班提示？"
+msgstr ""
+
+#: includes/views/tab-help.php:88
+msgid "在「节假日与网关」页将「法定休班地域模式」切换为「纯农历与二十四节气模式」，前台文章与日历挂件将隐藏大陆法定休假和调休补班标记。"
+msgstr ""
+
+#: includes/views/tab-help.php:91
+msgid "网店节前提前停发物流时如何覆盖默认休班表？"
+msgstr ""
+
+#: includes/views/tab-help.php:92
+msgid "在「节假日与网关」页的「自定义特例规则」中按「日期区间 | 名称 | 休或班」逐行填写，保存后将优先于默认法定节假日表生效。"
+msgstr ""
+
+#: includes/views/tab-help.php:97
+msgid "前台挂件与开发集成"
+msgstr ""
+
+#: includes/views/tab-help.php:102
+msgid "如何在侧边栏或专题页插入今日日历与迷你月历？"
+msgstr ""
+
+#: includes/views/tab-help.php:103
+msgid "在区块编辑器中搜索「文派日历」即可插入今日日历卡片、紧凑迷你月历与假期营业提示条，也可在「挂件与接口」页复制短代码粘贴到任意页面。"
+msgstr ""
+
+#: includes/views/tab-help.php:106
+msgid "工单或排班程序如何调用本站的跨假期工时推算？"
+msgstr ""
+
+#: includes/views/tab-help.php:107
+msgid "可直接请求本站只读接口 /wp-json/wpdate/v1/workdays，或在主题与插件代码中调用 wpdate_add_work_hours() 与 wpdate_is_workday() 等全局函数。"
+msgstr ""
+
+#: includes/views/tab-help.php:133
+msgid "环境与支持信息"
+msgstr ""
+
+#: includes/views/tab-help.php:137
+msgid "当前版本"
+msgstr ""
+
+#: includes/views/tab-help.php:141
+msgid "WordPress / PHP"
+msgstr ""
+
+#: includes/views/tab-help.php:145
+#: includes/views/tab-overview.php:116
+msgid "内置快照年份"
+msgstr ""
+
+#: includes/views/tab-help.php:149
+msgid "法定休班地域"
+msgstr ""
+
+#: includes/views/tab-help.php:158
+msgid "提交问题反馈时可复制附带，不包含任何密钥或站点隐私数据。"
+msgstr ""
+
+#: includes/views/tab-help.php:171
+msgid "将文派日历收纳至文派菜单统一管理，并在服务页与帮助页汇总日历运行状态。"
+msgstr ""
+
+#: includes/views/tab-help.php:172
+msgid "协同适配大陆、港澳台与海外华语访客的整站简繁转换与历法专名显示。"
+msgstr ""
+
+#: includes/views/tab-help.php:173
+msgid "在节庆专题页与营销活动页中组合展示今日日历、迷你月历与假期营业提示。"
+msgstr ""
+
+#: includes/views/tab-overview.php:47
+#: includes/views/tab-overview.php:56
+msgid "周末休息"
+msgstr ""
+
+#: includes/views/tab-overview.php:47
+#: includes/views/tab-overview.php:59
+msgid "工作日"
+msgstr ""
+
+#: includes/views/tab-overview.php:48
+msgid "纯农历与节气模式"
+msgstr ""
+
+#: includes/views/tab-overview.php:50
+msgid "法定休假"
+msgstr ""
+
+#: includes/views/tab-overview.php:51
+msgid "国务院法定节假日"
+msgstr ""
+
+#: includes/views/tab-overview.php:53
+msgid "调休补班"
+msgstr ""
+
+#: includes/views/tab-overview.php:54
+msgid "周末调休上班"
+msgstr ""
+
+#: includes/views/tab-overview.php:57
+msgid "公历双休日"
+msgstr ""
+
+#: includes/views/tab-overview.php:60
+msgid "工作时段"
+msgstr ""
+
+#: includes/views/tab-overview.php:75
+msgid "远端同步"
+msgstr ""
+
+#: includes/views/tab-overview.php:76
+#: includes/views/tab-overview.php:77
+msgid "远端缓存"
+msgstr ""
+
+#: includes/views/tab-overview.php:78
+msgid "周历回退"
+msgstr ""
+
+#: includes/views/tab-overview.php:79
+msgid "本地快照"
+msgstr ""
+
+#: includes/views/tab-overview.php:85
+msgid "国内主网关"
+msgstr ""
+
+#: includes/views/tab-overview.php:86
+msgid "海外镜像优先"
+msgstr ""
+
+#: includes/views/tab-overview.php:87
+msgid "仅海外镜像"
+msgstr ""
+
+#: includes/views/tab-overview.php:91
+msgid "远端版本"
+msgstr ""
+
+#: includes/views/tab-overview.php:104
+msgid "今日农历与节气"
+msgstr ""
+
+#: includes/views/tab-overview.php:107
+msgid "超出历法范围"
+msgstr ""
+
+#: includes/views/tab-overview.php:111
+msgid "今日休班状态"
+msgstr ""
+
+#: includes/views/tab-overview.php:119
+msgid "未发现本地快照"
+msgstr ""
+
+#: includes/views/tab-overview.php:120
+msgid "离线环境下自动启用本地数据"
+msgstr ""
+
+#: includes/views/tab-overview.php:123
+msgid "当前数据源"
+msgstr ""
+
+#: includes/views/tab-overview.php:134
+msgid "今日日历实景预览"
+msgstr ""
+
+#: includes/views/tab-overview.php:136
+msgid "按当前已保存的模板与地域模式实时计算今日显示效果。"
+msgstr ""
+
+#: includes/views/tab-overview.php:152
+msgid "文章日期渲染"
+msgstr ""
+
+#: includes/views/tab-overview.php:156
+msgid "公历与星期"
+msgstr ""
+
+#: includes/views/tab-overview.php:160
+msgid "农历与节气"
+msgstr ""
+
+#: includes/views/tab-overview.php:164
+msgid "休班与日程"
+msgstr ""
+
+#: includes/views/tab-overview.php:174
+msgid "调整日期显示模板或网关同步线路。"
+msgstr ""
+
+#: includes/views/tab-overview.php:193
+msgid "常用功能状态"
+msgstr ""
+
+#: includes/views/tab-overview.php:204
+#: includes/views/tab-overview.php:216
+#: includes/views/tab-overview.php:236
+msgid "已开启"
+msgstr ""
+
+#: includes/views/tab-overview.php:204
+#: includes/views/tab-overview.php:216
+#: includes/views/tab-overview.php:236
+msgid "未开启"
+msgstr ""
+
+#: includes/views/tab-overview.php:214
+msgid "近期发布时间显示为「3 分钟前」「昨天」，超过 30 天自动恢复标准公历日期。"
+msgstr ""
+
+#: includes/views/tab-overview.php:226
+msgid "选择启用中国大陆法定节假日及调休补班标记，或仅展示传统农历与二十四节气。"
+msgstr ""
+
+#: includes/views/tab-overview.php:228
+msgid "纯农历模式"
+msgstr ""
+
+#: includes/views/tab-overview.php:228
+msgid "大陆法定休班"
+msgstr ""
+
+#: includes/views/tab-overview.php:241
+msgid "未安装商城"
+msgstr ""
+
+#: includes/views/tab-overview.php:249
+msgid "商城假期物流提示"
+msgstr ""
+
+#: includes/views/tab-overview.php:250
+msgid "安装并启用 WooCommerce 后，可在节前 3 天及法定休假期间自动于商品购买区提示恢复发货日期。"
+msgstr ""

@@ -102,7 +102,7 @@ class WPDate_Suite {
      * @return array{brand:string,plugin_name:string,homepage_url:string,docs_url:string,feedback_url:string,hide_links:bool,whitelabel:bool}
      */
     public static function display_meta(): array {
-        $version      = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.0';
+        $version      = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.1';
         $feedback_url = 'https://meta.cyberforums.com/c/wenpai/2';
         if ( class_exists( 'Wenpai_Admin_Shell', false ) && method_exists( 'Wenpai_Admin_Shell', 'feedback_url' ) ) {
             $built = Wenpai_Admin_Shell::feedback_url(
@@ -278,7 +278,7 @@ class WPDate_Suite {
         }
 
         $snap    = self::live_status_snapshot();
-        $version = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.0';
+        $version = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.1';
 
         $entries['wpdate'] = array(
             'slug'        => 'wpdate',

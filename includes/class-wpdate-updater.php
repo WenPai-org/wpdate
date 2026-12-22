@@ -54,7 +54,7 @@ class WPDate_Updater {
             $basename = function_exists( 'plugin_basename' ) && defined( 'WPDATE_PLUGIN_FILE' )
                 ? plugin_basename( WPDATE_PLUGIN_FILE )
                 : 'wpdate/wpdate.php';
-            $version  = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.0';
+            $version  = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.1';
             self::$instance = new self( $basename, $version );
         }
         return self::$instance;
