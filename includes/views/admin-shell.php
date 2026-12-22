@@ -96,6 +96,20 @@ if ( '' !== $wpdate_feedback_url ) {
 
 Wenpai_Admin_Shell::open( $wpdate_shell_args );
 
+if ( class_exists( 'WPDate_Multisite_Store', false ) ) {
+    WPDate_Multisite_Store::render_scope_banner();
+}
+
+$wpdate_demo_notice = class_exists( 'WPDate_Demo_Fixtures', false ) ? WPDate_Demo_Fixtures::active_notice() : null;
+if ( is_array( $wpdate_demo_notice ) && ! empty( $wpdate_demo_notice['text'] ) ) {
+    Wenpai_Admin_UI::notice(
+        array(
+            'level' => $wpdate_demo_notice['level'],
+            'text'  => $wpdate_demo_notice['text'],
+        )
+    );
+}
+
 if ( ! empty( $settings_updated ) ) {
     Wenpai_Admin_UI::notice(
         array(

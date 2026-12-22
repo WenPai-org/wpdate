@@ -33,15 +33,22 @@ class WPDate_Suite {
         }
         self::$initialized = true;
 
+        if ( class_exists( 'WPDate_Telemetry', false ) ) {
+            WPDate_Telemetry::init();
+            if ( ! WPDate_Telemetry::register_suite() && function_exists( 'add_action' ) ) {
+                add_action( 'plugins_loaded', array( 'WPDate_Telemetry', 'register_suite' ), 5 );
+            }
+        }
+
         if ( function_exists( 'add_filter' ) ) {
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite display contract.
             add_filter( 'wenpai_plugin_display', array( __CLASS__, 'filter_whitelabel_links' ), 99, 2 );
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite diagnostics contract.
-            add_filter( 'wenpai_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ), 10, 1 );
+            add_filter( 'wenpai_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ), 20, 1 );
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Compatible alias for suite diagnostics collectors.
-            add_filter( 'wenpai_admin_ui_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ), 10, 1 );
+            add_filter( 'wenpai_admin_ui_site_diagnostics', array( __CLASS__, 'filter_site_diagnostics' ), 20, 1 );
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared WenPai suite service status contract.
-            add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_wpcy_service_status' ), 10, 2 );
+            add_filter( 'wpcy_service_status', array( __CLASS__, 'filter_wpcy_service_status' ), 20, 2 );
         }
 
         if ( function_exists( 'add_action' ) ) {
@@ -56,6 +63,12 @@ class WPDate_Suite {
      */
     public static function reset_for_tests(): void {
         self::$initialized = false;
+        if ( class_exists( '\WenPai\PluginCore\Ecosystem\SuiteRegistrar' ) ) {
+            \WenPai\PluginCore\Ecosystem\SuiteRegistrar::reset_for_tests();
+        }
+        if ( class_exists( 'WPDate_Telemetry', false ) ) {
+            WPDate_Telemetry::reset_for_tests();
+        }
     }
 
     /**
@@ -280,12 +293,16 @@ class WPDate_Suite {
         $snap    = self::live_status_snapshot();
         $version = defined( 'WPDATE_VERSION' ) ? (string) WPDATE_VERSION : '2.1.1';
 
-        $entries['wpdate'] = array(
-            'slug'        => 'wpdate',
-            'label'       => self::tr( '文派日历' ),
-            'plugin_name' => 'WPDate',
-            'version'     => $version,
-            'summary'     => $snap['summary'],
+        $prior             = isset( $entries['wpdate'] ) && is_array( $entries['wpdate'] ) ? $entries['wpdate'] : array();
+        $entries['wpdate'] = array_merge(
+            $prior,
+            array(
+                'slug'        => 'wpdate',
+                'label'       => self::tr( '文派日历' ),
+                'plugin_name' => 'WPDate',
+                'version'     => $version,
+                'summary'     => $snap['summary'],
+            )
         );
 
         return $entries;

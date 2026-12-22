@@ -125,9 +125,10 @@ $wpdate_copy_lines = array(
     <?php
     Wenpai_Admin_UI::help_page(
         array(
-            'slug'        => 'wpdate',
-            'whitelabel'  => $wpdate_whitelabel,
-            'quick_links' => $wpdate_quick_links,
+            'slug'             => 'wpdate',
+            'whitelabel'       => $wpdate_whitelabel,
+            'telemetry_opt_in' => class_exists( 'WPDate_Telemetry', false ) ? WPDate_Telemetry::help_page_config( $wpdate_display_meta ) : array(),
+            'quick_links'      => $wpdate_quick_links,
             'groups'      => $wpdate_help_groups,
             'diagnostics' => array(
                 'title'     => __( '环境与支持信息', 'wpdate-calendar' ),

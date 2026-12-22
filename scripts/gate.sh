@@ -23,7 +23,7 @@ run_lint() {
 
 run_test() {
   found=0
-  for test_file in tests/test-*.php; do
+  for test_file in tests/test-*.php tests/unit-*.php; do
     [ -f "$test_file" ] || continue
     found=1
     php "$test_file"
