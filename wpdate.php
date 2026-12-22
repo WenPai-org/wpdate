@@ -63,8 +63,13 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-rest.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-frontend.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-widgets.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-wp-widgets.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-multisite-store.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-telemetry.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-admin.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-suite.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/demo/class-wpdate-demo-catalog.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/demo/class-wpdate-demo-fixtures.php';
+require_once WPDATE_PLUGIN_DIR . 'includes/demo/class-wpdate-demo-cli.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-updater.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-wpdate-abilities.php';
 require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-converter.php';
@@ -72,6 +77,10 @@ require_once WPDATE_PLUGIN_DIR . 'includes/class-lunar-calendar.php';
 
 WPDate_Suite::init();
 WPDate_Abilities::init();
+
+if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
+    WP_CLI::add_command( 'wpdate demo', 'WPDate_Demo_CLI' );
+}
 
 if ( function_exists( 'add_action' ) ) {
     add_action( 'plugins_loaded', array( 'WPDate_Updater', 'boot' ), 20 );
@@ -128,6 +137,7 @@ function wpdate_lunar_calendar_deactivate(): void {
 
     if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
         wp_clear_scheduled_hook( WPDate_Sync::CRON_HOOK );
+        wp_clear_scheduled_hook( WPDate_Telemetry::CRON_HOOK );
     }
 
     if ( function_exists( 'flush_rewrite_rules' ) ) {
@@ -154,6 +164,15 @@ if ( function_exists( 'add_action' ) ) {
         }
     );
 
+    add_action(
+        'plugins_loaded',
+        static function (): void {
+            if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+                WPDate_Multisite_Store::register_cleanup_hook();
+            }
+        },
+        9
+    );
     add_action( 'plugins_loaded', 'wpdate_lunar_calendar_init' );
     add_action(
         WPDate_Sync::CRON_HOOK,

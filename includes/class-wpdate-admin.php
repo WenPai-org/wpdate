@@ -35,6 +35,18 @@ class WPDate_Admin {
             return;
         }
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
+        if ( class_exists( 'WPDate_Multisite_Store', false ) ) {
+            foreach ( array_keys( WPDate_Multisite_Store::defaults() ) as $ms_opt ) {
+                add_action(
+                    'update_option_' . $ms_opt,
+                    static function ( $old_val, $new_val ) use ( $ms_opt ): void {
+                        WPDate_Multisite_Store::sync_option_write( $ms_opt, $old_val, $new_val );
+                    },
+                    10,
+                    2
+                );
+            }
+        }
         add_action( 'admin_init', array( $this, 'maybe_redirect_canonical' ), 1 );
         add_action( 'admin_page_access_denied', array( $this, 'maybe_redirect_canonical' ), 1 );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
@@ -74,6 +86,9 @@ class WPDate_Admin {
     }
 
     public function add_admin_menu(): void {
+        if ( class_exists( 'WPDate_Multisite_Store', false ) && WPDate_Multisite_Store::should_hide_subsite_menu() ) {
+            return;
+        }
         if ( ! class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'wenpai_admin_ui_boot' ) ) {
             wenpai_admin_ui_boot();
         }

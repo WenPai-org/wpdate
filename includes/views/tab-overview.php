@@ -96,7 +96,7 @@ Wenpai_Admin_Shell::page_head( __( '概览', 'wpdate-calendar' ), $wpdate_overvi
 ?>
 <div class="wenpai-stack">
     <?php
-    Wenpai_Admin_UI::card_open();
+    Wenpai_Admin_UI::card_open( array( 'attrs' => array( 'id' => 'wpdate-overview-stats' ) ) );
     Wenpai_Admin_UI::statbar(
         array(
             'items' => array(
@@ -134,6 +134,7 @@ Wenpai_Admin_Shell::page_head( __( '概览', 'wpdate-calendar' ), $wpdate_overvi
             'title' => __( '今日日历实景预览', 'wpdate-calendar' ),
             'icon'  => 'eye',
             'tip'   => __( '按当前已保存的模板与地域模式实时计算今日显示效果。', 'wpdate-calendar' ),
+            'attrs' => array( 'id' => 'wpdate-overview-preview' ),
         )
     );
 
@@ -192,6 +193,7 @@ Wenpai_Admin_Shell::page_head( __( '概览', 'wpdate-calendar' ), $wpdate_overvi
         array(
             'title' => __( '常用功能状态', 'wpdate-calendar' ),
             'icon'  => 'equalizer',
+            'attrs' => array( 'id' => 'wpdate-overview-features' ),
         )
     );
 

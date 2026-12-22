@@ -29,6 +29,12 @@ $wpdate_options = array(
 	'wpdate_work_start',
 	'wpdate_work_end',
 	'wpdate_sync_status',
+	'wpdate_ms_store',
+	'wpdate_telemetry_opt_in',
+	'wpdate_eco_services',
+	'_wpdate_demo_backup',
+	'_wpdate_demo_state',
+	'_wpdate_demo_stats',
 );
 
 if ( ! function_exists( 'wpdate_uninstall_current_site' ) ) {
@@ -60,6 +66,7 @@ if ( ! function_exists( 'wpdate_uninstall_current_site' ) ) {
 
 		if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 			wp_clear_scheduled_hook( 'wpdate_daily_calendar_sync' );
+			wp_clear_scheduled_hook( 'wenpai_core_usage_beacon_wpdate' );
 		}
 	}
 }
@@ -70,6 +77,7 @@ if ( function_exists( 'delete_site_option' ) ) {
 	foreach ( $wpdate_options as $wpdate_site_opt ) {
 		delete_site_option( $wpdate_site_opt );
 	}
+	delete_site_option( 'wenpai_core_hide_subsite_menu_wpdate' );
 }
 
 if (
