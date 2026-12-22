@@ -2,7 +2,7 @@
 Contributors: wenpai, wpcy
 Tags: calendar, lunar, holidays, solar-terms, workdays
 Requires at least: 6.2
-Tested up to: 6.9
+Tested up to: 7.2
 Stable tag: 2.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
