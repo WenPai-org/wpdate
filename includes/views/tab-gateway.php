@@ -79,6 +79,44 @@ Wenpai_Admin_Shell::page_head( __( '节假日与网关', 'wpdate-calendar' ) );
             </div>
         </div>
 
+        <?php
+        $wpdate_wpcy_active = class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' )
+            ? Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' )
+            : WPDate_Admin::is_wpcy_active();
+        $wpdate_follow_on   = ! empty( $follow_wpcy_node );
+        $wpdate_wl_flag     = ! empty( $wpdate_whitelabel );
+        ?>
+        <div class="field wenpai-field--center<?php echo $wpdate_wpcy_active ? '' : ' is-disabled'; ?>" data-wenpai-requires-plugin="wp-china-yes" data-wenpai-plugin-locked="<?php echo $wpdate_wpcy_active ? '0' : '1'; ?>">
+            <div class="field-label" id="wpdate-follow-wpcy-node-t">
+                <span><?php esc_html_e( '跟随文派叶子节点策略', 'wpdate-calendar' ); ?></span>
+                <?php echo Wenpai_Admin_UI::tip_html( __( '启用文派叶子后自动协同国内与海外优选日历网关节点并继承全套白标；本地离线万年历、法定节假日快照与手动切换网关始终免费。', 'wpdate-calendar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit helper escapes every part. ?>
+            </div>
+            <div class="field-ctl">
+                <?php
+                echo Wenpai_Admin_Settings::switch_html( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit helper escapes every part.
+                    array(
+                        'name'       => 'wpdate_follow_wpcy_node',
+                        'id'         => 'wpdate-follow-wpcy-node',
+                        'checked'    => $wpdate_follow_on,
+                        'disabled'   => ! $wpdate_wpcy_active,
+                        'labelledby' => 'wpdate-follow-wpcy-node-t',
+                    )
+                );
+                ?>
+            </div>
+        </div>
+        <?php
+        Wenpai_Admin_UI::unlock_gate(
+            array(
+                'requires_plugin' => 'wp-china-yes',
+                'feature_title'   => __( '跟随文派叶子节点策略与全套白标', 'wpdate-calendar' ),
+                'feature_desc'    => __( '启用文派叶子后自动匹配优选日历网关节点、汇总快照健康状态并继承全套白标；本地离线万年历与手动切换网关保持免费。', 'wpdate-calendar' ),
+                'inline'          => true,
+                'whitelabel'      => $wpdate_wl_flag,
+            )
+        );
+        ?>
+
         <div class="field wenpai-field--center">
             <div class="field-label" id="wpdate-work-hours-t">
                 <span><?php esc_html_e( '默认每日工作时段', 'wpdate-calendar' ); ?></span>

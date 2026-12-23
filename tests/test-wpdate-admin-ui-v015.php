@@ -489,6 +489,70 @@ $admin->ajax_manual_sync();
 assert_true( is_array( $GLOBALS['_wpdate_test_json_response'] ) && $GLOBALS['_wpdate_test_json_response']['success'], 'AJAX wpdate_manual_sync succeeds' );
 assert_eq( 'mirror', get_option( 'wpdate_gateway_mode' ), 'AJAX wpdate_manual_sync saves wpdate_gateway_mode' );
 
+// 6. Wave-7 S2 native unlock_gate() + server-side wp-china-yes guard.
+assert_true( isset( $GLOBALS['_wpdate_test_registered_opt'][ WPDate_Admin::OPTION_GROUP_GATEWAY ]['wpdate_follow_wpcy_node'] ), 'Gateway group registers wpdate_follow_wpcy_node' );
+
+remove_all_filters( 'wenpai_is_wp-china-yes_active' );
+remove_all_filters( 'wenpai_is_wp_china_yes_active' );
+remove_all_filters( 'wenpai_plugin_display' );
+update_option( 'wpdate_follow_wpcy_node', false );
+
+// 6.1 Locked state: locked gate + disabled switch.
+add_filter( 'wenpai_is_wp_china_yes_active', static function () { return false; } );
+$gw_locked = render_wpdate_tab( $admin, 'gateway' );
+assert_contains( 'data-wenpai-unlock-gate="wp-china-yes"', $gw_locked, 'S2 locked Gateway renders native wp-china-yes unlock_gate' );
+assert_contains( 'data-wenpai-unlock-state="locked"', $gw_locked, 'S2 locked Gateway renders data-wenpai-unlock-state="locked"' );
+assert_true( 1 === preg_match( '/id="wpdate-follow-wpcy-node"[^>]*disabled/', $gw_locked ), 'S2 locked Gateway disables wpdate-follow-wpcy-node switch' );
+
+// 6.2 Server-side bypass guard: forged option sanitize & AJAX rejected, stored value preserved.
+assert_eq( false, $admin->sanitize_follow_wpcy_node( '1' ), 'S2 server-side guard rejects forged wpdate_follow_wpcy_node=1 when locked' );
+update_option( 'wpdate_follow_wpcy_node', true );
+assert_eq( true, $admin->sanitize_follow_wpcy_node( '0' ), 'S2 server-side guard preserves pre-existing true value when locked' );
+update_option( 'wpdate_follow_wpcy_node', false );
+$_POST    = array( 'nonce' => wp_create_nonce( WPDate_Admin::NONCE_ACTION ), 'gateway_mode' => 'primary', 'follow_wpcy_node' => '1' );
+$_REQUEST = $_POST;
+$admin->ajax_manual_sync();
+assert_eq( 'primary', get_option( 'wpdate_gateway_mode' ), 'Manual gateway_mode remains free and writable when locked' );
+assert_eq( false, (bool) get_option( 'wpdate_follow_wpcy_node', false ), 'Forged AJAX follow_wpcy_node=1 is rejected when locked' );
+
+// 6.3 Unlocked state: active filter unlocks gate, enables switch, allows save.
+remove_all_filters( 'wenpai_is_wp_china_yes_active' );
+add_filter( 'wenpai_is_wp_china_yes_active', static function () { return true; } );
+$gw_unlocked = render_wpdate_tab( $admin, 'gateway' );
+assert_contains( 'data-wenpai-unlock-state="unlocked"', $gw_unlocked, 'S2 unlocked Gateway switches to unlocked state' );
+assert_contains( '已联动', $gw_unlocked, 'S2 unlocked Gateway displays 已联动 pill' );
+assert_true( 0 === preg_match( '/id="wpdate-follow-wpcy-node"[^>]*disabled/', $gw_unlocked ), 'S2 unlocked Gateway enables wpdate-follow-wpcy-node switch' );
+assert_eq( true, $admin->sanitize_follow_wpcy_node( '1' ), 'S2 unlocked sanitize accepts true' );
+update_option( 'wpdate_follow_wpcy_node', true );
+assert_eq( false, $admin->sanitize_follow_wpcy_node( '0' ), 'S2 unlocked sanitize accepts false' );
+
+// 6.4 White-label hides official wpcy.com / wenpai.org links in unlock_gate.
+remove_all_filters( 'wenpai_is_wp_china_yes_active' );
+add_filter( 'wenpai_is_wp_china_yes_active', static function () { return false; } );
+add_filter(
+    'wenpai_plugin_display',
+    static function ( $defaults, $slug ) {
+        if ( 'wpdate' === $slug ) {
+            $defaults['whitelabel'] = true;
+            $defaults['hide_links'] = true;
+        }
+        return $defaults;
+    },
+    10,
+    2
+);
+$gw_wl = render_wpdate_tab( $admin, 'gateway' );
+$gate_match = array();
+preg_match( '/<div class="wenpai-unlock-gate[^>]*>.*?<\/div><\/div>/s', $gw_wl, $gate_match );
+$gate_html = $gate_match[0] ?? '';
+assert_true( '' !== $gate_html, 'S2 white-label Gateway renders unlock_gate container' );
+assert_not_contains( 'wpcy.com', $gate_html, 'S2 white-label unlock_gate hides wpcy.com link' );
+assert_not_contains( 'wenpai.org', $gate_html, 'S2 white-label unlock_gate hides wenpai.org link' );
+remove_all_filters( 'wenpai_is_wp_china_yes_active' );
+remove_all_filters( 'wenpai_plugin_display' );
+WPDate_Suite::reset_for_tests();
+WPDate_Suite::init();
+
 echo sprintf( "Assertions: %d | Failures: %d\n", $assertions, $failures );
 if ( $failures > 0 ) {
     exit( 1 );

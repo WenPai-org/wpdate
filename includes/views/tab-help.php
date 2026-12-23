@@ -156,7 +156,7 @@ $wpdate_copy_lines = array(
                     ),
                 ),
                 'copy_text' => implode( "\n", $wpdate_copy_lines ),
-                'note'      => __( '提交问题反馈时可复制附带，不包含任何密钥或站点隐私数据。', 'wpdate-calendar' ),
+                'note'      => __( '提交问题反馈时可复制附带，不包含任何密钥或站点敏感数据。', 'wpdate-calendar' ),
             ),
         )
     );

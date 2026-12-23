@@ -262,6 +262,7 @@ class WPDate_Admin {
         $gateway_specs = array(
             'wpdate_region_mode'         => array( 'type' => 'string', 'sanitize_callback' => array( $this, 'sanitize_region_mode' ), 'default' => 'cn_statutory' ),
             'wpdate_gateway_mode'        => array( 'type' => 'string', 'sanitize_callback' => array( $this, 'sanitize_gateway_mode' ), 'default' => 'auto' ),
+            'wpdate_follow_wpcy_node'    => array( 'type' => 'boolean', 'sanitize_callback' => array( $this, 'sanitize_follow_wpcy_node' ), 'default' => false ),
             'wpdate_work_start'          => array( 'type' => 'string', 'sanitize_callback' => array( $this, 'sanitize_time_hm' ), 'default' => '09:30' ),
             'wpdate_work_end'            => array( 'type' => 'string', 'sanitize_callback' => array( $this, 'sanitize_work_end' ), 'default' => '17:30' ),
             'wpdate_woo_shipping_notice' => array_merge( $bool_args, array( 'default' => false ) ),
@@ -300,6 +301,33 @@ class WPDate_Admin {
         $allowed = array( 'auto', 'primary', 'mirror', 'mirror_only' );
         $val     = is_string( $raw ) ? trim( $raw ) : 'auto';
         return in_array( $val, $allowed, true ) ? $val : 'auto';
+    }
+
+    /**
+     * Check whether WP-China-Yes is active for S2 unlock gate server-side guards.
+     */
+    public static function is_wpcy_active(): bool {
+        if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' ) ) {
+            return (bool) Wenpai_Admin_UI::is_required_plugin_active( 'wp-china-yes' );
+        }
+        $active = false;
+        if ( function_exists( 'apply_filters' ) ) {
+            $active = (bool) apply_filters( 'wenpai_is_wp-china-yes_active', $active, 'wp-china-yes', array() );
+            $active = (bool) apply_filters( 'wenpai_is_wp_china_yes_active', $active, 'wp-china-yes', array() );
+        }
+        return $active;
+    }
+
+    /**
+     * Sanitize S2-gated option `wpdate_follow_wpcy_node`, preserving stored value when locked.
+     *
+     * @param mixed $raw Submitted value.
+     */
+    public function sanitize_follow_wpcy_node( $raw ): bool {
+        if ( ! self::is_wpcy_active() ) {
+            return (bool) get_option( 'wpdate_follow_wpcy_node', false );
+        }
+        return $this->sanitize_bool( $raw );
     }
 
     public function sanitize_region_mode( $raw ): string {
@@ -354,6 +382,9 @@ class WPDate_Admin {
         $mode = isset( $_POST['gateway_mode'] ) ? $this->sanitize_gateway_mode( wp_unslash( $_POST['gateway_mode'] ) ) : null;
         if ( null !== $mode ) {
             update_option( 'wpdate_gateway_mode', $mode );
+        }
+        if ( isset( $_POST['follow_wpcy_node'] ) ) {
+            update_option( 'wpdate_follow_wpcy_node', $this->sanitize_follow_wpcy_node( wp_unslash( $_POST['follow_wpcy_node'] ) ) );
         }
 
         $sync_res = $this->sync->sync_active_years( true, $mode );
@@ -430,8 +461,9 @@ class WPDate_Admin {
 
         $work_start   = (string) get_option( 'wpdate_work_start', '09:30' );
         $work_end     = (string) get_option( 'wpdate_work_end', '17:30' );
-        $summary      = $this->sync->get_version_summary();
-        $gateway_mode = (string) ( $summary['gateway_mode'] ?? 'auto' );
+        $summary          = $this->sync->get_version_summary();
+        $gateway_mode     = (string) ( $summary['gateway_mode'] ?? 'auto' );
+        $follow_wpcy_node = (bool) get_option( 'wpdate_follow_wpcy_node', false );
         $today_info   = wpdate_get_day_info();
         $sample_ymd   = is_array( $today_info ) ? (string) $today_info['date'] : gmdate( 'Y-m-d' );
         $sample_base  = function_exists( 'date_i18n' ) ? date_i18n( (string) get_option( 'date_format', 'Y-m-d' ) ) : $sample_ymd;
