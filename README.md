@@ -1,8 +1,14 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".wordpress-org/og-1200x630-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".wordpress-org/og-1200x630.png">
+    <img alt="文派日历（WPDate）" src=".wordpress-org/og-1200x630.png" width="100%">
+  </picture>
+</p>
+
 # 文派日历（WPDate v2.1）
 
 **文派日历（WPDate）** 面向中文 WordPress 站点、电商独立站与企业站群，提供 1900 至 2100 年中国农历、二十四节气、相对时间美化、三大双栖前台日历挂件，以及中国国务院法定节假日与周末调休补班计算服务。
-
-![WPDate Banner](https://github.com/WenPai-org/wpdate-calendar/blob/main/assets/images/wpdate-banner.jpg)
 
 ## 核心能力
 
