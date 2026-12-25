@@ -33,5 +33,10 @@
     "includes",
     "languages",
     "lib"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#C27D52",
+    "archetype": "lunar-solar-orbit-card"
+  }
 }
